@@ -1,0 +1,176 @@
+.site-header .header-auth {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-block-size: 28px;
+  color: #ece4fb;
+  font: 600 .73rem/1.2 var(--font-sans, sans-serif);
+  white-space: nowrap;
+}
+.header-auth > a,
+.header-auth > button,
+.header-auth__panel > a,
+.header-auth__panel > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #111a2b;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.header-auth > .header-auth__signup,
+.header-auth > .header-auth__trigger { border-color: #776695; background: #2d2541; }
+.header-auth a:hover, .header-auth button:hover { color: #fff; background: #3c3158; }
+.header-auth a:focus-visible, .header-auth button:focus-visible { outline: 2px solid #ead8ff; outline-offset: 2px; }
+.header-auth__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  min-inline-size: 144px;
+  z-index: 51;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #75658f;
+  border-radius: 5px;
+  background: #151b2c;
+  box-shadow: 0 8px 20px #080b16a6;
+}
+.header-auth__panel > a, .header-auth__panel > button { justify-content: flex-start; }
+.header-auth__panel p { max-inline-size: 10rem; white-space: normal; padding: 4px; }
+/* The grid reserves one identical slot for guest, loading and account. */
+.header-auth__trigger { min-inline-size: 2rem; }
+.header-auth__signup, .header-auth__label { margin-inline-start: 4px; }
+
+@media (min-width: 901px) and (max-width: 1150px) {
+  .header-auth > .header-auth__trigger .header-auth__label { display: none; }
+}
+
+/* Absolute within the existing 7rem Account track: no new grid/flex width. */
+.header-auth__trigger { position: relative; }
+.header-auth__owner-badge {
+  position: absolute;
+  right: calc(100% + 3px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 16px;
+  box-sizing: border-box;
+  border-radius: 2px;
+  background: #25203a;
+  box-shadow: inset 0 0 0 1px #655487;
+}
+.header-auth__owner-badge .profile-chaukhamba {
+  inline-size: 24px;
+  block-size: 16px;
+  margin: 0;
+}
+.header-auth__owner-badge .profile-chaukhamba__glint {
+  animation-name: header-chaukhamba-glint;
+  animation-duration: 8s;
+}
+@keyframes header-chaukhamba-glint {
+  0%, 36%, 43%, 100% { opacity: 0; }
+  38% { opacity: .8; }
+  40% { opacity: .38; }
+}
+[data-profile-motion-paused] .header-auth__owner-badge .profile-chaukhamba__glint { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .header-auth__owner-badge .profile-chaukhamba__glint { animation: none; }
+}
+
+.header-auth__owner-tooltip {
+  position: absolute;
+  z-index: 50;
+  top: 100%;
+  right: 0;
+  visibility: hidden;
+  padding: .4rem .5rem;
+  border: 1px solid #826caa;
+  border-radius: 3px;
+  color: #f1e6ff;
+  background: #181426;
+  font: 600 .74rem/1.35 var(--font-sans, sans-serif);
+}
+.header-auth:not([data-owner-tooltip-dismissed]) .header-auth__trigger[aria-expanded="false"]:focus ~ .header-auth__owner-tooltip,
+.header-auth:not([data-owner-tooltip-dismissed]) .header-auth__trigger[aria-expanded="false"]:hover ~ .header-auth__owner-tooltip,
+.header-auth:not([data-owner-tooltip-dismissed]) .header-auth__trigger[aria-expanded="false"] ~ .header-auth__owner-tooltip:hover {
+  visibility: visible;
+}
+
+.header-auth__notification-count {
+  margin-inline-start: .4rem;
+  border: 1px solid #7c659f;
+  border-radius: 2px;
+  padding: 0 .25rem;
+  color: #f2e6ff;
+  background: #362b4f;
+}
+
+/* The counter overlays the Account button, so the established 7rem layout is
+   the same with zero, one, ten, or many unread notifications. */
+.header-auth__notice-shortcut {
+  position: absolute;
+  z-index: 2;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 14px;
+  min-height: 11px;
+  padding: 0 2px;
+  border: 1px solid #161120;
+  border-radius: 2px;
+  background: #f5d583;
+  color: #251d36;
+  font: 800 8px/1 var(--font-mono, monospace);
+  letter-spacing: -.035em;
+}
+.header-auth__notice-shortcut:hover { background: #ffedbf; }
+
+.header-auth__panel.header-auth__notification-panel {
+  width: min(22rem, calc(100vw - 2rem));
+  min-width: 0;
+  max-height: min(31rem, calc(100vh - 5rem));
+  max-height: min(31rem, calc(100dvh - 5rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #8568ad #171926;
+  padding: .66rem;
+  gap: .66rem;
+  white-space: normal;
+}
+
+.header-auth__notification-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .42rem;
+}
+.header-auth__notification-heading h2 {
+  margin: 0;
+  color: #f2e7ff;
+  font: 800 .85rem/1.25 var(--font-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.header-auth__notification-heading h2:focus { outline: 2px solid #ead8ff; outline-offset: 2px; }
+.header-auth__panel.header-auth__notification-panel .header-auth__notice-view-all {
+  color: #f2e7ff;
+  background: #362751;
+  border-color: #765b9c;
+  justify-content: center;
+}
+
+@media (forced-colors: active) {
+  .header-auth__notice-shortcut, .header-auth__notification-count { border-color: CanvasText; }
+}

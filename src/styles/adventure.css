@@ -1,0 +1,490 @@
+/* Himalayan Adventure: homepage-only styles. No external assets. */
+.adventure-home .hero-pro {
+  --adventure-gold: #f5d583;
+  --adventure-lavender: #e0ceff;
+  --adventure-ink: #171326;
+}
+.adventure-camp {
+  position: absolute;
+  right: clamp(13px, 4vw, 62px);
+  bottom: 13px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.adventure-camp__monal {
+  display: block;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 0 rgb(13 12 20 / 72%));
+  animation: adventure-hop 6.8s steps(1, end) infinite;
+}
+.adventure-motion {
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #b49bcf;
+  border-radius: 3px;
+  background: #171326;
+  color: #f1e7ff;
+  font: 700 .72rem/1.25 var(--font-mono, monospace);
+  cursor: pointer;
+}
+.adventure-motion:hover, .adventure-motion[aria-pressed="true"] {
+  color: #171326;
+  background: #f5d583;
+}
+.adventure-home :is(.adventure-motion, .hero-btn, .roadmap-card, .feature-card):focus-visible {
+  outline: 2px solid #f5d583;
+  outline-offset: 3px;
+}
+.adventure-pixels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.adventure-pixels i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  color: var(--adventure-gold);
+  background: currentColor;
+  box-shadow: 0 -4px currentColor, 0 4px currentColor, -4px 0 currentColor, 4px 0 currentColor;
+  opacity: .78;
+  animation: adventure-twinkle 8s steps(1, end) infinite;
+}
+.adventure-pixels i:nth-child(1) { left: 12%; top: 48%; animation-delay: -2s; }
+.adventure-pixels i:nth-child(2) { right: 14%; top: 43%; color: var(--adventure-lavender); animation-delay: -5s; }
+.adventure-pixels i:nth-child(3) { left: 24%; bottom: 15%; animation-delay: -6s; }
+.adventure-pixels i:nth-child(4) { right: 20%; bottom: 22%; animation-delay: -3s; }
+.adventure-home .hero-btn--primary {
+  border: 2px solid #171326;
+  box-shadow: 4px 4px 0 #171326;
+  background: #e0ceff;
+  color: #171326;
+  border-radius: 3px;
+}
+.adventure-home .hero-btn--primary:is(:hover,:focus-visible) { background: #f5d583; }
+.adventure-home .hero-btn--primary:active { box-shadow: 1px 1px 0 #171326; }
+.adventure-home .roadmap-card {
+  position: relative;
+  min-width: 0;
+  border-radius: 4px;
+  border-bottom: 3px solid #3a3153;
+}
+.adventure-home .roadmap-card > .adventure-marker {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.6rem;
+  border: 1px solid #79669d;
+  box-shadow: 2px 2px 0 #0b0814;
+  background: #211a31;
+  color: #e0ceff;
+}
+.adventure-home .roadmap-card:is(:hover,:focus-visible) {
+  border-bottom-color: #f5d583;
+}
+.adventure-home .roadmap-card:is(:hover,:focus-visible) > .adventure-marker {
+  color: #171326;
+  background: #f5d583;
+  border-color: #f5d583;
+  filter: none;
+}
+.adventure-home .roadmap-card:active > .adventure-marker {
+  box-shadow: none;
+}
+@keyframes adventure-hop {
+  0%, 68%, 88%, 100% { transform: translateY(0); }
+  71%, 78% { transform: translateY(-3px); }
+  75%, 82% { transform: translateY(-7px); }
+}
+@keyframes adventure-twinkle {
+  0%, 60%, 100% { opacity: .76; }
+  28%, 75% { opacity: .31; }
+  46%, 88% { opacity: .52; }
+}
+@media (max-width: 540px) {
+  .adventure-camp { bottom: 8px; }
+  .adventure-camp__monal { width: 38px; height: 38px; }
+  .adventure-pixels i:nth-child(-n+2) { display: none; }
+}
+.adventure-home[data-motion-paused] :is(.adventure-camp__monal, .adventure-pixels i, .layer-clouds path, .layer-birds path, .layer-mist, .layer-flowers circle, .roadmap-card, .feature-card) {
+  animation: none !important;
+}
+.adventure-home[data-motion-paused] :is(.roadmap-card, .feature-card, .hero-btn) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-motion { display: none; }
+  .adventure-home :is(.adventure-camp__monal, .adventure-pixels i, .roadmap-card, .feature-card) {
+    animation: none !important;
+  }
+  .adventure-home :is(.roadmap-card, .feature-card, .hero-btn) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* ===== Adventure motion v2: atmospheric, stable, game-like ===== */
+.adventure-home .hero-bg { overflow: hidden; }
+.adventure-home .hero-svg { overflow: visible; }
+
+/* Stable terrain: never animate the mountain/ground masses themselves. */
+.adventure-home :is(.layer-mountains-back, .layer-mountains-main, .layer-snowcaps, .layer-meadow, .layer-grass) {
+  transform: none;
+}
+
+/* Clouds travel continuously in one direction instead of ping-ponging. */
+.adventure-home .layer-clouds {
+  animation: adventure-cloud-drift 52s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.adventure-home .layer-clouds-far {
+  animation: adventure-cloud-drift-far 82s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Mist provides depth without moving the mountains. */
+.adventure-home .layer-mist {
+  animation: adventure-mist-drift 34s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Birds cross slowly and occasionally; opacity creates a natural pause in the loop. */
+.adventure-home .layer-birds {
+  animation: adventure-bird-crossing 28s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Foreground life is tiny: flowers and near trees move, not the ground. */
+.adventure-home .layer-flowers {
+  animation: adventure-flower-breathe 6.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.adventure-home .layer-trees > g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: adventure-tree-breeze 9s ease-in-out infinite;
+}
+.adventure-home .layer-trees > g:nth-child(2) { animation-delay: -3.2s; animation-duration: 10.5s; }
+.adventure-home .layer-trees > g:nth-child(3) { animation-delay: -5.6s; animation-duration: 11.5s; }
+
+/* Tiny alpine lights add game-world life without covering the copy. */
+.adventure-home .layer-fireflies {
+  fill: #f5d583;
+  opacity: .7;
+}
+.adventure-home .layer-fireflies circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: adventure-firefly 5.8s ease-in-out infinite;
+}
+.adventure-home .layer-fireflies circle:nth-child(2) { animation-delay: -1.7s; }
+.adventure-home .layer-fireflies circle:nth-child(3) { animation-delay: -3.4s; }
+.adventure-home .layer-fireflies circle:nth-child(4) { animation-delay: -4.8s; }
+.adventure-home .layer-fireflies circle:nth-child(5) { animation-delay: -2.5s; }
+
+/* Hero content gets a restrained game-like entrance, once. */
+.adventure-home .hero-label { animation: adventure-copy-in .55s ease-out both; }
+.adventure-home .hero-inner h1 { animation: adventure-copy-in .65s .06s ease-out both; }
+.adventure-home .hero-sub { animation: adventure-copy-in .65s .12s ease-out both; }
+.adventure-home .hero-ctas { animation: adventure-copy-in .65s .18s ease-out both; }
+
+/* Button feels tactile, not floaty. */
+.adventure-home .hero-btn--primary {
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.adventure-home .hero-btn--primary:is(:hover,:focus-visible) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #171326;
+}
+.adventure-home .hero-btn--primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #171326;
+}
+
+/* Cards enter once via the existing IntersectionObserver and keep restrained hover motion. */
+.adventure-home :is(.roadmap-card, .feature-card) {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .42s ease, transform .42s ease, border-color .2s ease, background .2s ease;
+}
+.adventure-home :is(.roadmap-card, .feature-card).card-animated {
+  opacity: 1;
+  transform: translateY(0);
+}
+.adventure-home :is(.roadmap-card, .feature-card).card-animated:is(:hover,:focus-visible) {
+  transform: translateY(-4px);
+}
+.adventure-home .roadmap-card:nth-child(2n).card-animated { transition-delay: .035s; }
+.adventure-home .roadmap-card:nth-child(3n).card-animated { transition-delay: .07s; }
+
+@keyframes adventure-cloud-drift {
+  from { transform: translateX(-28px); }
+  to   { transform: translateX(86px); }
+}
+@keyframes adventure-cloud-drift-far {
+  from { transform: translateX(-55px); }
+  to   { transform: translateX(105px); }
+}
+@keyframes adventure-mist-drift {
+  0%, 100% { transform: translateX(-18px); opacity: .38; }
+  50% { transform: translateX(28px); opacity: .54; }
+}
+@keyframes adventure-bird-crossing {
+  0%, 12% { transform: translateX(-180px) translateY(2px); opacity: 0; }
+  18% { opacity: .48; }
+  62% { opacity: .48; }
+  72%, 100% { transform: translateX(1120px) translateY(-12px); opacity: 0; }
+}
+@keyframes adventure-flower-breathe {
+  0%, 100% { transform: rotate(-.45deg); }
+  50% { transform: rotate(.55deg); }
+}
+@keyframes adventure-tree-breeze {
+  0%, 100% { transform: rotate(-.22deg); }
+  50% { transform: rotate(.28deg); }
+}
+@keyframes adventure-firefly {
+  0%, 100% { opacity: .15; transform: translate(0, 1px) scale(.75); }
+  38% { opacity: .8; transform: translate(2px, -4px) scale(1); }
+  68% { opacity: .42; transform: translate(-2px, -7px) scale(.85); }
+}
+@keyframes adventure-copy-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pause button and OS reduced-motion must stop every new motion source. */
+.adventure-home[data-motion-paused] :is(
+  .layer-clouds, .layer-clouds-far, .layer-mist, .layer-birds,
+  .layer-flowers, .layer-trees > g, .layer-fireflies circle,
+  .hero-label, .hero-inner h1, .hero-sub, .hero-ctas,
+  .adventure-camp__monal, .adventure-pixels i
+) {
+  animation: none !important;
+}
+.adventure-home[data-motion-paused] :is(.hero-label, .hero-inner h1, .hero-sub, .hero-ctas) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home :is(
+    .layer-clouds, .layer-clouds-far, .layer-mist, .layer-birds,
+    .layer-flowers, .layer-trees > g, .layer-fireflies circle,
+    .hero-label, .hero-inner h1, .hero-sub, .hero-ctas
+  ) {
+    animation: none !important;
+  }
+  .adventure-home :is(.hero-label, .hero-inner h1, .hero-sub, .hero-ctas) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* ===== Adventure motion v3: carry the Himalayan atmosphere below the hero ===== */
+.adventure-lower {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.adventure-lower > .adventure-section {
+  position: relative;
+  z-index: 2;
+}
+.adventure-lower-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 14%, rgba(128, 102, 210, .07), transparent 27%),
+    radial-gradient(ellipse at 82% 48%, rgba(74, 222, 128, .035), transparent 25%),
+    radial-gradient(ellipse at 42% 80%, rgba(128, 102, 210, .05), transparent 30%);
+}
+.lower-mist {
+  position: absolute;
+  left: -18%;
+  width: 136%;
+  height: 170px;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: .11;
+  background: linear-gradient(90deg, transparent 4%, rgba(210, 199, 255, .32) 30%, rgba(132, 109, 205, .2) 55%, transparent 90%);
+  will-change: transform;
+}
+.lower-mist--one {
+  top: 7%;
+  animation: lower-mist-drift 38s ease-in-out infinite;
+}
+.lower-mist--two {
+  top: 48%;
+  opacity: .075;
+  animation: lower-mist-drift-reverse 51s ease-in-out infinite;
+}
+.lower-orbit {
+  position: absolute;
+  width: 420px;
+  height: 180px;
+  border: 1px solid rgba(167, 139, 250, .075);
+  border-radius: 50%;
+  transform: rotate(-9deg);
+}
+.lower-orbit--one { top: 10%; right: -160px; }
+.lower-orbit--two { top: 58%; left: -190px; width: 520px; opacity: .65; }
+
+.lower-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #d8c7ff;
+  box-shadow: 0 0 8px rgba(216, 199, 255, .6);
+  opacity: .25;
+  animation: lower-spark-float 10s ease-in-out infinite;
+}
+.lower-spark--1 { left: 8%; top: 11%; animation-delay: -1s; }
+.lower-spark--2 { left: 32%; top: 31%; animation-delay: -6s; }
+.lower-spark--3 { right: 12%; top: 18%; animation-delay: -3s; }
+.lower-spark--4 { left: 17%; top: 63%; animation-delay: -8s; }
+.lower-spark--5 { right: 26%; top: 55%; animation-delay: -4s; }
+.lower-spark--6 { right: 8%; top: 82%; animation-delay: -7s; }
+
+/* A faint route line turns the roadmap into checkpoints without changing its layout. */
+.adventure-section--path .roadmap-grid {
+  position: relative;
+}
+.adventure-section--path .roadmap-grid::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 4%;
+  right: 4%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(167,139,250,.2) 12%, rgba(167,139,250,.2) 88%, transparent);
+  opacity: .55;
+}
+.adventure-section--path .roadmap-card {
+  z-index: 1;
+  backdrop-filter: blur(2px);
+}
+.adventure-section--path .roadmap-card.card-animated .adventure-marker {
+  animation: checkpoint-arrive .48s ease-out both;
+}
+
+/* Core cards get a very slow ambient edge sheen; content remains stationary. */
+.adventure-section--concepts .feature-card {
+  overflow: hidden;
+}
+.adventure-section--concepts .feature-card::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(167,139,250,.055) 47%, transparent 64%);
+  transform: translateX(-110%);
+  opacity: 0;
+}
+.adventure-section--concepts .feature-card.card-animated::after {
+  animation: card-sheen 12s ease-in-out infinite;
+}
+.adventure-section--concepts .feature-card:nth-child(2n).card-animated::after { animation-delay: -5s; }
+.adventure-section--concepts .feature-card:nth-child(3n).card-animated::after { animation-delay: -8s; }
+
+.adventure-section--system {
+  position: relative;
+}
+.adventure-section--system::before {
+  content: "";
+  position: absolute;
+  inset: 12% 5%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(120, 96, 190, .055), transparent 67%);
+  animation: system-glow 9s ease-in-out infinite;
+}
+
+@keyframes lower-mist-drift {
+  0%,100% { transform: translate3d(-4%, 0, 0); }
+  50% { transform: translate3d(7%, 10px, 0); }
+}
+@keyframes lower-mist-drift-reverse {
+  0%,100% { transform: translate3d(6%, 0, 0); }
+  50% { transform: translate3d(-6%, -8px, 0); }
+}
+@keyframes lower-spark-float {
+  0%,100% { transform: translateY(5px) scale(.75); opacity: .12; }
+  45% { transform: translateY(-13px) scale(1); opacity: .42; }
+  72% { transform: translate(4px,-8px) scale(.85); opacity: .22; }
+}
+@keyframes checkpoint-arrive {
+  0% { transform: translateY(4px) scale(.88); filter: brightness(.8); }
+  65% { transform: translateY(-1px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); filter: none; }
+}
+@keyframes card-sheen {
+  0%, 58%, 100% { transform: translateX(-110%); opacity: 0; }
+  66% { opacity: .7; }
+  78% { transform: translateX(110%); opacity: 0; }
+}
+@keyframes system-glow {
+  0%,100% { opacity: .45; transform: scale(.98); }
+  50% { opacity: .8; transform: scale(1.02); }
+}
+
+.adventure-home[data-motion-paused] :is(
+  .lower-mist, .lower-spark, .adventure-section--path .adventure-marker
+),
+.adventure-home[data-motion-paused] .adventure-section--concepts .feature-card::after,
+.adventure-home[data-motion-paused] .adventure-section--system::before {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home :is(
+    .lower-mist, .lower-spark, .adventure-section--path .adventure-marker
+  ),
+  .adventure-home .adventure-section--concepts .feature-card::after,
+  .adventure-home .adventure-section--system::before {
+    animation: none !important;
+  }
+}
+@media (max-width: 720px) {
+  .adventure-section--path .roadmap-grid::before { display: none; }
+  .lower-orbit { opacity: .4; }
+  .lower-spark:nth-of-type(n+5) { display: none; }
+}
+
+
+/* One fallback for new home layers: also stop decorative transitions in both
+   motion-off modes. Explicit static keyframes above continue to set poses. */
+.adventure-home[data-motion-paused],
+.adventure-home[data-motion-paused] *,
+.adventure-home[data-motion-paused] *::before,
+.adventure-home[data-motion-paused] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home, .adventure-home *,
+  .adventure-home *::before, .adventure-home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

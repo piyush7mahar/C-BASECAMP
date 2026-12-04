@@ -1,0 +1,87 @@
+.auth-page .profile-editor { position: relative; min-width: 0; }
+.auth-page .profile-identity { min-width: 0; }
+.auth-page .profile-edit-form { min-width: 0; }
+.auth-page .profile-edit-form h2 { font-size: 1rem; margin: 0; }
+.auth-page .profile-avatar-preview {
+  display: grid;
+  grid-template-columns: max-content auto;
+  align-items: center;
+  justify-content: start;
+  gap: .75rem;
+  color: var(--auth-secondary);
+  font-size: .85rem;
+}
+.auth-page .profile-colors { min-width: 0; border: 0; padding: 0; margin: 0; }
+.auth-page .profile-colors legend {
+  color: var(--auth-text);
+  font-weight: 700;
+  font-size: .85rem;
+  margin: 0 0 .5rem;
+}
+.auth-page .profile-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 2.2rem);
+  gap: .425rem;
+}
+.auth-page .profile-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  cursor: pointer;
+}
+.auth-page .profile-swatch input { position: absolute; inset: 0; opacity: 0; cursor: inherit; margin: 0; width: 100%; height: 100%; }
+.auth-page .profile-swatch span {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  background: var(--profile-avatar-bg, #baa2ec);
+  border: 2px solid #291f41;
+  box-shadow: 2px 2px 0 #181126;
+  color: #181126;
+  pointer-events: none;
+}
+.auth-page .profile-swatch:hover span { box-shadow: 0 0 0 1px #b39bcf, 2px 2px 0 #181126; }
+.auth-page .profile-swatch input:checked + span { outline: 2px solid #eee4ff; }
+.auth-page .profile-swatch input:checked + span::after { content: '✓'; font-weight: 900; }
+.auth-page .profile-swatch input:focus + span { outline: 2px dashed #fff; outline-offset: 3px; }
+.auth-page .profile-swatch input:disabled { cursor: default; }
+.auth-page .profile-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .65rem;
+}
+.auth-page .profile-editor > :last-child[class*="profile-feedback"] { margin-top: .75rem; }
+.auth-page .profile-editor > .profile-monal {
+  position: absolute;
+  top: -3.45rem;
+  right: 0;
+  width: clamp(3.5rem, 15vw, 6rem);
+}
+.auth-page .profile-editor .auth-profile-head {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+@media (max-width: 340px) {
+  .auth-page .profile-editor > .profile-monal { width: 3rem; top: -2rem; }
+}
+.auth-page.auth-page--account {
+  padding-top: clamp(1.5rem, 6vh, 4rem);
+  padding-bottom: clamp(1.5rem, 6vh, 4rem);
+  padding-top: clamp(1.5rem, 6svh, 4rem);
+  padding-bottom: clamp(1.5rem, 6svh, 4rem);
+}
+.auth-page .profile-edit-actions { column-gap: 0; }
+.auth-page .profile-edit-actions .profile-save-control { margin-right: .65rem; }
+
+/* Wrap the full badge under longer names instead of squeezing the text. */
+.auth-page .profile-identity__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .55rem;
+}
+.auth-page .profile-identity__name-row .profile-owner-badge { margin-block-start: 0; }

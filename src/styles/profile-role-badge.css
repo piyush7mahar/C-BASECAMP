@@ -1,0 +1,31 @@
+/* The default role is intentionally plain: the mountain and motion are owner-only. */
+.profile-role-learner {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 1.825rem;
+  text-transform: uppercase;
+}
+.profile-role-learner__label {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 1.63rem;
+  padding: .18rem .42rem;
+  border: 1px solid #70618d;
+  border-radius: 2px;
+  color: #d6c7ee;
+  background: #262137;
+  box-shadow: 2px 2px 0 #14101d;
+  font: 800 .66rem/1.35 var(--font-mono, monospace);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.profile-role-learner--compact { min-height: 1.24rem; }
+.profile-role-learner--compact .profile-role-learner__label { min-height: 1.07rem; padding: .05rem .25rem; font-size: .59rem; }
+@media (forced-colors: active) {
+  .profile-role-learner__label { border-color: CanvasText; }
+}

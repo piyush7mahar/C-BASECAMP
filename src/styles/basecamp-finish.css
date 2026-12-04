@@ -1,0 +1,234 @@
+/* Only the Learning Path and Core Concepts card backgrounds change here. */
+.adventure-home :is(.adventure-section--path,.adventure-section--concepts) .has-topic-art .topic-banner--illustrated {
+  border-bottom-color: #a79acc4d;
+  background: #30394d;
+}
+.adventure-home :is(.adventure-section--path,.adventure-section--concepts) .has-topic-art[data-pixel-panel]::after,
+.adventure-home .adventure-section--concepts .feature-card.has-topic-art[data-pixel-panel]::after {
+  display: none !important;
+  animation: none !important;
+}
+.adventure-home :is(.adventure-section--path,.adventure-section--concepts) :is(.roadmap-card,.feature-card).has-topic-art[data-pixel-panel]:is(:hover,:focus-visible,:active) {
+  box-shadow: 0 0 0 2px #ba9ee94d;
+  border-color: #c9afe8;
+  transform: none;
+}
+.adventure-home .adventure-section--path .topic-banner--illustrated {
+  background: #2e4551;
+  position: relative;
+  isolation: isolate;
+}
+.adventure-home .adventure-section--path .topic-banner--illustrated::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(112deg,#d0dcf500 18%,#c5e6ec2a 50%,#87b0d400 78%);
+  opacity: .50;
+  animation: basecamp-skyshade 10s ease-in-out infinite alternate;
+}
+.adventure-home .adventure-section--path :is(.topic-scene__wheel,.topic-scene__bead,.topic-scene__beam,.topic-scene__glow,.topic-scene__drift) {
+  animation: none !important;
+}
+.adventure-home .core-block-scene {
+  background: #26354d;
+}
+.adventure-home .core-block-scene :is(.block-art__haze,.block-art__glimmer) {
+  animation: basecamp-skyshade 7s ease-in-out infinite alternate;
+}
+.adventure-home .core-block-scene .block-art__travel {
+  animation: basecamp-data-travel 4.3s cubic-bezier(.3,.7,.3,1) infinite;
+}
+.adventure-home .core-block-scene .block-art__allocate {
+  animation: basecamp-allocation 3.8s ease-in-out infinite;
+}
+.adventure-home .core-block-scene .block-art__cursor {
+  animation: basecamp-skyshade 2.4s ease-in-out infinite alternate;
+}
+.adventure-home .core-block-scene .block-art__fault {
+  animation: basecamp-allocation 3.2s ease-in-out infinite;
+}
+@keyframes basecamp-data-travel {
+  0%,65%,100% { opacity: .46; transform: translateX(0); }
+  42% { opacity: 1; transform: translateX(9px); }
+}
+@keyframes basecamp-allocation {
+  0%,100% { opacity: .38; }
+  28%,62% { opacity: .89; }
+}
+@keyframes basecamp-skyshade { from { opacity: .34; } to { opacity: .71; } }
+.adventure-home[data-motion-paused] .adventure-section--path .topic-banner--illustrated::after,
+.adventure-home[data-motion-paused] .core-block-scene :is(.block-art__haze,.block-art__glimmer,.block-art__travel,.block-art__allocate,.block-art__cursor,.block-art__fault) {
+  animation: none !important;
+}
+@media(prefers-reduced-motion: reduce) {
+  .adventure-home .adventure-section--path .topic-banner--illustrated::after,
+  .adventure-home .core-block-scene :is(.block-art__haze,.block-art__glimmer,.block-art__travel,.block-art__allocate,.block-art__cursor,.block-art__fault) {
+    animation: none !important;
+  }
+}
+
+/* Header art is a noninteractive background. No input, shortcut, dropdown,
+   search wrapper, role, or search behavior is styled or replaced here. */
+.site-header {
+  background-image: linear-gradient(180deg,#08101d40 0%,#08101d62 55%,#08101d86 100%), url('../assets/basecamp-header.svg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+.site-header .basecamp-logo {
+  gap: clamp(7px,.65vw,12px);
+  color: #f7f1ff;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px #080b18;
+  line-height: 1.05;
+  text-decoration: none;
+}
+.site-header .basecamp-logo__name {
+  font-size: clamp(.9rem,1.48vw,1.25rem);
+  font-weight: 900;
+  letter-spacing: -.015em;
+}
+.site-header .basecamp-logo__tagline {
+  white-space: normal;
+  max-width: 16ch;
+  color: #ecdfff;
+  font: 700 clamp(.49rem,.65vw,.64rem)/1.22 var(--font-mono,monospace);
+  letter-spacing: .06em;
+}
+.site-header .header-nav a { color: #f6f5ff; text-shadow: 0 1px 3px #040a17, 0 0 7px #040a17; }
+.site-header .header-nav a:is(:hover,:focus-visible,.active) { color: #f6edff; }
+@media(max-width: 1150px) {
+  .site-header .basecamp-logo { flex-direction: column; gap: 2px; align-items: flex-start; }
+  .site-header .basecamp-logo__tagline { max-width: 19ch; }
+}
+.site-header .basecamp-logo__name {
+  position: relative;
+  flex: none;
+  animation: basecamp-name-glow 7.2s ease-in-out infinite;
+}
+.site-header .basecamp-logo__name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, #c4a1f600, #edd7ff 50%, #c4a1f600);
+  opacity: .25;
+  pointer-events: none;
+  animation: basecamp-name-edge 7.2s ease-in-out infinite;
+}
+@keyframes basecamp-name-glow {
+  0%,100% { text-shadow: 0 1px 3px #080b18, 0 0 4px #ad91ef30; }
+  50% { text-shadow: 0 1px 3px #080b18, 0 0 10px #e0c0ff88; }
+}
+@keyframes basecamp-name-edge {
+  0%,100% { opacity: .18; transform: scaleX(.6); }
+  50% { opacity: .64; transform: scaleX(1); }
+}
+@media(min-width: 1450px) {
+  /* Reserve approximately the original logo width; put the longer wordmark
+     and two-line slogan into the existing space before Search. */
+  .site-header .basecamp-logo { flex: 0 0 2.78rem; min-width: 0; }
+  .site-header .basecamp-logo__tagline { flex: 0 0 14ch; }
+}
+.app:has(.adventure-home[data-motion-paused]) .basecamp-logo__name,
+.app:has(.adventure-home[data-motion-paused]) .basecamp-logo__name::after {
+  animation: none !important;
+}
+@media(prefers-reduced-motion: reduce) {
+  .site-header .basecamp-logo__name,
+  .site-header .basecamp-logo__name::after { animation: none !important; }
+}
+
+@media(min-width:1450px) {
+  .site-header .basecamp-logo:focus-visible { outline: none; }
+  .site-header .basecamp-logo:focus-visible .basecamp-logo__name {
+    outline: 2px solid #e6ceff;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+/* Foreground snow: above the headline and clipped to the hero; never intercepts input. */
+.basecamp-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+.basecamp-snow i {
+  display: block;
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-start: var(--flake-x);
+  inline-size: var(--flake-size);
+  block-size: var(--flake-size);
+  background: #fff;
+  box-shadow: 0 0 4px #deefffd6, 0 0 8px #badcff73;
+  opacity: 0;
+  animation: basecamp-snow-fall var(--flake-time) var(--flake-delay) linear infinite;
+}
+@keyframes basecamp-snow-fall {
+  0% { transform: translate3d(0,0,0); opacity: 0; }
+  12% { opacity: .95; }
+  78% { opacity: .82; }
+  100% { transform: translate3d(var(--flake-drift),min(105vh,760px),0); opacity: 0; }
+}
+@media (max-width: 580px) {
+  .basecamp-snow i:nth-child(n+39) { display: none; }
+}
+.adventure-home[data-motion-paused] .basecamp-snow { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .basecamp-snow { display: none; }
+}
+
+/* Search suggestions: style the dropdown, not the input or its behavior. */
+.site-header .suggestions-dropdown {
+  background: linear-gradient(155deg,#1b2a45 0%,#141b2b 41%,#101725 86%);
+  border-color: #817caf;
+  box-shadow: 0 1px #9e94c34d inset, 0 12px 32px #060a15b8;
+  animation: basecamp-dropdown-in .2s ease-out both;
+}
+.site-header .suggestion-item {
+  border-inline-start: 2px solid transparent;
+  transition: background-color .16s ease-out, border-color .16s ease-out;
+}
+.site-header .suggestion-item:is(:hover,:focus-visible) {
+  background-color: #8594d426;
+  border-inline-start-color: #c7b8ff;
+}
+.site-header .suggestion-item:focus-visible {
+  outline: 1px solid #d7ceff;
+  outline-offset: -3px;
+}
+.site-header .suggestion-type {
+  background: #a08bed24;
+  color: #ddceff;
+}
+@keyframes basecamp-dropdown-in {
+  from { opacity: .72; translate: 0 -3px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.app:has(.adventure-home[data-motion-paused]) .suggestions-dropdown { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header .suggestions-dropdown { animation: none; }
+  .site-header .suggestion-item { transition: none; }
+}
+
+#learning-path { scroll-margin-top: calc(var(--header-height, 64px) + 20px); }
+.basecamp-skip {
+  position: fixed;
+  inset-block-start: .65rem;
+  inset-inline-start: .65rem;
+  z-index: 300;
+  padding: .5rem .85rem;
+  border: 2px solid #e9d9ff;
+  border-radius: .3rem;
+  color: #fff;
+  background: #171d33;
+  transform: translateY(calc(-100% - 1.5rem));
+}
+.basecamp-skip:focus-visible { transform: none; outline: 2px solid #090f21; outline-offset: 2px; }

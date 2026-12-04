@@ -1,0 +1,120 @@
+/* Full-bleed living illustration above still, readable text. */
+.adventure-home :is(.roadmap-card, .feature-card, .system-cards a).has-topic-art {
+  padding: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid #77608b76;
+  border-bottom: 2px solid #5a487c;
+  border-radius: 8px;
+  background: #141824;
+  gap: 0;
+  transform: none !important;
+  animation: none !important;
+  opacity: 1;
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+.adventure-home :is(.roadmap-card,.feature-card,.system-cards a).has-topic-art:is(:hover,:focus-visible) {
+  background: #141824;
+  border-color: #c9afe8;
+  box-shadow: 0 0 0 2px #b393e92c;
+  transform: none !important;
+}
+.adventure-home .adventure-section--concepts .feature-card.has-topic-art::after { display: none; }
+.adventure-home .has-topic-art > :not(.topic-banner) { margin-inline: 15px; }
+.adventure-home .has-topic-art > .topic-banner--illustrated {
+  display: block;
+  margin: 0 0 12px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.42;
+  flex: none;
+  border-bottom: 1px solid #a1a1b36b;
+  background: #436c78;
+}
+.adventure-home .has-topic-art > .adventure-marker {
+  margin-top: 1px;
+}
+.adventure-home .has-topic-art > .feature-type { margin-bottom: 7px; }
+.adventure-home .has-topic-art > p { margin-top: 0; margin-bottom: 10px; line-height: 1.55; }
+.adventure-home .has-topic-art > :is(strong,h3) { color: #f2edff; font-weight: 800; letter-spacing: -.02em; }
+.adventure-home .has-topic-art > :not(.topic-banner) {
+  animation: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+.adventure-home .has-topic-art > .adventure-marker { filter: none !important; }
+.adventure-home .system-cards .has-topic-art {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.adventure-home .system-cards .has-topic-art > strong { margin-block: 0 4px; }
+.adventure-home .system-cards .has-topic-art > span:not(.topic-banner) { font-size: .81rem; }
+@media(max-width: 560px) {
+  .adventure-home .has-topic-art > .topic-banner--illustrated {
+    aspect-ratio: 2.7;
+    max-height: 157px;
+  }
+}
+/* Only the illustration moves. The fixed composition never lifts or scales. */
+.adventure-home .topic-scene__drift {
+  animation: storybook-drift 11s cubic-bezier(.37,0,.63,1) infinite alternate;
+}
+.adventure-home .topic-scene__glow, .adventure-home .topic-scene__beam {
+  animation: storybook-window 5.8s ease-in-out infinite;
+}
+.adventure-home .topic-scene__bead {
+  animation: storybook-trace 5.4s cubic-bezier(.37,0,.63,1) infinite;
+}
+.adventure-home .topic-scene__wheel {
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  animation: storybook-wheel 14s linear infinite;
+}
+.adventure-home .has-topic-art:nth-child(2n) :is(.topic-scene__drift,.topic-scene__glow,.topic-scene__bead) {
+  animation-delay: -2.3s;
+}
+@keyframes storybook-drift { from { transform: translateX(-3px); } to { transform: translateX(7px); } }
+@keyframes storybook-window { 0%,100% { opacity: .68; } 55% { opacity: 1; } }
+@keyframes storybook-trace { 0%,100% { transform: translate(0,2px); opacity: .42; } 50% { transform: translate(2px,-3px); opacity: 1; } }
+@keyframes storybook-wheel { to { transform: rotate(1turn); } }
+.adventure-home .adventure-camp__monal {
+  width: clamp(43px, 4.4vw, 64px);
+  height: auto;
+  animation: storybook-monal-hop 7.2s cubic-bezier(.37,0,.63,1) infinite;
+}
+@keyframes storybook-monal-hop {
+  0%, 56%, 88%, 100% { transform: translateY(0) rotate(0deg); }
+  67%, 76% { transform: translateY(-5px) rotate(-2deg); }
+}
+/* The search results in the reference inherit the homepage's display font.
+   Small descriptions and route labels remain readable at their own sizes. */
+.search-results-page :is(.result-title,.group-title,.filter-group h3,.browse-results-heading h1,
+                        .browse-results-heading h2,.no-results h2,.search-submit-btn) {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.search-results-page .result-title {
+  color: #f2edff;
+  font-size: clamp(1.06rem, 1.5vw, 1.36rem);
+}
+.search-results-page :is(.group-title,.filter-group h3) {
+  color: #dfc9ff;
+  letter-spacing: .035em;
+}
+.search-results-page :is(.result-desc,.filter-btn,.search-meta,.result-breadcrumb,.result-category,.result-difficulty) {
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+.search-results-page :is(.result-route,.result-type-badge) {
+  font-family: var(--font-mono, monospace);
+}
+.adventure-home[data-motion-paused] :is(.topic-scene__drift,.topic-scene__glow,.topic-scene__beam,.topic-scene__bead,.topic-scene__wheel,.adventure-camp__monal) {
+  animation: none !important;
+}
+@media(prefers-reduced-motion: reduce) {
+  .adventure-home :is(.topic-scene__drift,.topic-scene__glow,.topic-scene__beam,.topic-scene__bead,.topic-scene__wheel,.adventure-camp__monal) {
+    animation: none !important;
+  }
+}
+.adventure-home .system-cards .has-topic-art > .topic-banner--illustrated { max-height: 105px; }
+.search-results-page .results-container { animation: none; }

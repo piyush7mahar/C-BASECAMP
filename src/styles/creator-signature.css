@@ -1,0 +1,100 @@
+/* A signature above the navigation, not part of its flex layout. */
+.site-header .creator-signature {
+  position: absolute;
+  top: 1px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  inline-size: 78px;
+  block-size: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #12182ad9, #12182a);
+  color: #dacbef;
+  font: 600 10px/1 var(--font-mono, monospace);
+  letter-spacing: .08em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .18s ease;
+}
+
+.creator-signature__label {
+  position: relative;
+  z-index: 1;
+  transform: translateY(-1px);
+  text-shadow: 0 0 3px #10152b, 0 1px 2px #10152b;
+}
+
+.creator-signature__snake {
+  position: absolute;
+  left: 1px;
+  bottom: -1px;
+  pointer-events: none;
+  opacity: 0;
+  animation: creator-signature-crawl 8.4s steps(5, end) infinite;
+}
+
+.creator-signature__tail {
+  animation: creator-signature-wave .74s steps(1, end) infinite alternate;
+}
+
+.site-header .creator-signature:is(:hover, :focus-visible) {
+  color: #f3e7ff;
+}
+
+.site-header .creator-signature:focus-visible {
+  outline: 1px solid #e2cdff;
+  outline-offset: -1px;
+}
+
+.creator-signature:is(:hover, :focus-visible) :is(.creator-signature__snake, .creator-signature__tail) {
+  animation-play-state: paused;
+}
+
+@keyframes creator-signature-crawl {
+  0%, 100% { transform: translate3d(0, 1px, 0); opacity: 0; }
+  7% { transform: translate3d(1px, 1px, 0); opacity: .78; }
+  26% { transform: translate3d(14px, 1px, 0); opacity: .78; }
+  44% { transform: translate3d(26px, -2px, 0); opacity: .82; }
+  61% { transform: translate3d(39px, 0, 0); opacity: .78; }
+  73% { transform: translate3d(49px, 1px, 0); opacity: .70; }
+  80%, 99% { transform: translate3d(49px, 1px, 0); opacity: 0; }
+}
+
+@keyframes creator-signature-wave {
+  from { transform: translateY(0); }
+  to { transform: translateY(1px); }
+}
+
+@media (max-width: 900px) {
+  .site-header .creator-signature { font-size: 9px; }
+}
+
+/* Match the existing Home motion toggle without touching its state. */
+.app:has(.adventure-home[data-motion-paused]) .creator-signature__snake {
+  opacity: .74;
+  transform: translate3d(36px, 1px, 0);
+  animation: none;
+}
+
+.app:has(.adventure-home[data-motion-paused]) .creator-signature__tail {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .creator-signature { transition: none; }
+  .creator-signature__snake {
+    animation: none;
+    opacity: .74;
+    left: auto;
+    right: 3px;
+  }
+  .creator-signature__tail { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app:has(.adventure-home[data-motion-paused]) .creator-signature__snake { transform: none; }
+}

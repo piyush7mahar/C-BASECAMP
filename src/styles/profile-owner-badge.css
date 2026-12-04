@@ -1,0 +1,75 @@
+/* One original Chaukhamba ridge shared by Account and the header. */
+.profile-owner-badge {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  margin-block-start: .4rem;
+  max-width: 100%;
+}
+
+.profile-owner-badge__label {
+  display: inline-flex;
+  align-items: center;
+  padding: .18rem .42rem .18rem .32rem;
+  border: 1px solid #6c5b91;
+  border-radius: 2px;
+  color: #e4d3ff;
+  background: #201a36;
+  box-shadow: 2px 2px 0 #100d1b;
+  font: 800 .66rem/1.35 var(--font-mono, monospace);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.profile-owner-badge__label:focus-visible {
+  outline: 2px solid #e3d2ff;
+  outline-offset: 3px;
+}
+.profile-owner-badge__tooltip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+  visibility: hidden;
+  margin: 0;
+  padding: .43rem .54rem;
+  border: 1px solid #826caa;
+  border-radius: 3px;
+  color: #f1e6ff;
+  background: #181426;
+  white-space: nowrap;
+  font: 600 .74rem/1.35 var(--font-sans, sans-serif);
+  box-shadow: 2px 2px 0 #0e0c18;
+}
+
+.profile-owner-badge[data-tooltip="open"] .profile-owner-badge__tooltip { visibility: visible; }
+
+.profile-chaukhamba {
+  width: 2.5rem;
+  height: auto;
+  margin-inline-end: .32rem;
+  flex: none;
+  overflow: hidden;
+}
+
+.profile-chaukhamba__glint {
+  opacity: 0;
+  animation: profile-chaukhamba-snow 7s steps(1,end) infinite;
+}
+
+@keyframes profile-chaukhamba-snow {
+  0%, 29%, 42%, 100% { opacity: 0; transform: translate(0,0); }
+  31% { opacity: .91; transform: translate(0,0); }
+  35% { opacity: .61; transform: translate(-3px,2px); }
+  38% { opacity: .28; transform: translate(-5px,3px); }
+}
+
+[data-profile-motion-paused] .profile-chaukhamba__glint { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .profile-chaukhamba__glint { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .profile-owner-badge__label, .profile-owner-badge__tooltip { border-color: CanvasText; }
+}

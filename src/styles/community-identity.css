@@ -1,0 +1,16 @@
+.community-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: .65rem;
+  text-align: start;
+}
+.community-identity__text { display: grid; min-width: 0; gap: .17rem; }
+.community-identity__name { display: flex; flex-wrap: wrap; align-items: center; gap: .22rem .45rem; min-width: 0; }
+.community-identity__name > strong { overflow-wrap: anywhere; }
+.community-identity .profile-owner-badge { margin-block-start: 0; }
+.community-identity .profile-owner-badge__tooltip { white-space: normal; width: max-content; max-width: 9.5rem; }
+.community-identity--compact > .profile-avatar { width: 1.9rem; height: 1.9rem; font-size: .9rem; }
+.community-username { color: #d4bbfa; font: 650 .82rem/1.4 var(--font-mono, monospace); overflow-wrap: anywhere; }
+.community-identity .profile-owner-badge--compact .profile-owner-badge__label { padding: .05rem .22rem; gap: .12rem; font-size: .59rem; }
+.community-identity .profile-owner-badge--compact .profile-chaukhamba { width: 1.8rem; margin: 0; }

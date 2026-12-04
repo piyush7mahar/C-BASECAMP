@@ -1,0 +1,30 @@
+[data-avatar-color="lavender"] { --profile-avatar-bg: #baa2ec; }
+[data-avatar-color="violet"] { --profile-avatar-bg: #a882ef; }
+[data-avatar-color="blue"] { --profile-avatar-bg: #89b5f4; }
+[data-avatar-color="teal"] { --profile-avatar-bg: #65cbbc; }
+[data-avatar-color="green"] { --profile-avatar-bg: #94cf80; }
+[data-avatar-color="amber"] { --profile-avatar-bg: #f5c46c; }
+[data-avatar-color="rose"] { --profile-avatar-bg: #ef9ec8; }
+[data-avatar-color="red"] { --profile-avatar-bg: #f18d8f; }
+
+.profile-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  overflow: hidden;
+  border: 2px solid #201831;
+  border-radius: 3px;
+  box-shadow: 2px 3px 0 #171024, 0 0 0 1px #b3a0dc;
+  background: var(--profile-avatar-bg, #baa2ec);
+  color: #191225;
+  font: 800 1.625rem/1 var(--font-mono, monospace);
+}
+.profile-avatar--compact {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+}

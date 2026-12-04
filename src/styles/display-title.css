@@ -1,0 +1,106 @@
+/* One display treatment, from the home hero to each route. Keep exact spelling
+   and capitalization for C identifiers; input, code and prose stay unchanged. */
+:root {
+  --ckb-display-ink: #f2edff;
+  --ckb-display-accent: #e4cdff;
+  --ckb-display-outline: #171c3c;
+  --ckb-display-extrusion: #251e49;
+}
+.adventure-home .hero-pro h1,
+.adventure-home .hero-pro h1 .text-accent {
+  color: var(--ckb-display-ink);
+  -webkit-text-stroke-color: var(--ckb-display-outline);
+  text-shadow: 3px 4px 0 var(--ckb-display-extrusion), 0 0 20px #44239589;
+}
+.adventure-home .hero-pro h1 .text-accent { color: var(--ckb-display-accent); }
+
+/* Same outlined display font, scaled to each heading rather than turning all
+   reading text into a logo. */
+.adventure-home .hero-pro h1,
+.adventure-home .home-page :is(.section-heading h2,.learning-system h2),
+.valley-content-page :is(.topic-header h1,.index-header h1,.explore-header h1,
+                        .runtime-error h1,.not-found h1,.browse-results-heading h2,.no-results h2) {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.adventure-home .home-page :is(.section-heading h2,.learning-system h2),
+.valley-content-page :is(.topic-header h1,.index-header h1,.explore-header h1,
+                        .runtime-error h1,.not-found h1,.browse-results-heading h2,.no-results h2) {
+  color: var(--ckb-display-ink);
+  -webkit-text-stroke: clamp(.6px,.11vw,1px) var(--ckb-display-outline);
+  paint-order: stroke fill;
+  text-shadow: 2px 3px 0 var(--ckb-display-extrusion), 0 0 15px #8e59ce60;
+  line-height: 1.1;
+}
+.valley-content-page :is(.topic-header h1,.index-header h1,.explore-header h1) {
+  font-size: clamp(2.32rem,5.9vw,4.85rem);
+}
+.valley-content-page .topic-header h1 { color: var(--ckb-display-accent); }
+.valley-content-page :is(.lesson-section-title,.lesson-completion-title,.topic-section h2,.topic-related h2,.index-group h2) {
+  color: var(--ckb-display-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: clamp(1.42rem,2.7vw,2.12rem);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+  -webkit-text-stroke: .6px var(--ckb-display-outline);
+  paint-order: stroke fill;
+  text-shadow: 1px 2px 0 var(--ckb-display-extrusion), 0 0 10px #683a9d60;
+}
+.valley-content-page .search-results-page :is(.group-title,.filter-group h4,.result-title) {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-weight: 900;
+  letter-spacing: -.024em;
+  line-height: 1.12;
+  color: var(--ckb-display-accent);
+  -webkit-text-stroke: .55px var(--ckb-display-outline);
+  paint-order: stroke fill;
+  text-shadow: 1px 2px 0 var(--ckb-display-extrusion), 0 0 9px #8147b852;
+}
+.valley-content-page .search-results-page .result-title {
+  font-size: clamp(1.35rem,2.42vw,2.08rem);
+  overflow-wrap: anywhere;
+  color: var(--ckb-display-ink);
+}
+.valley-content-page .search-results-page .group-title { font-size: clamp(1.17rem,1.9vw,1.55rem); }
+.valley-content-page .search-results-page .filter-group h4 { font-size: .94rem; letter-spacing: .025em; }
+.valley-content-page .search-results-page .result-title mark { -webkit-text-stroke: 0; text-shadow: none; }
+.adventure-home .home-page .has-topic-art > :is(strong,h3) {
+  color: var(--ckb-display-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-weight: 900;
+  -webkit-text-stroke: .45px var(--ckb-display-outline);
+  paint-order: stroke fill;
+  text-shadow: 1px 1.5px 0 var(--ckb-display-extrusion);
+}
+/* All routes use the same SVG valley layers, with a sitewide ambient sky wash.
+   A paused or reduced-motion page still shows the complete composition. */
+.valley-content-page .section-landscape--page {
+  background: linear-gradient(163deg, var(--ckb-valley-sky,#202b59) 5%, #17253f 59%, #0b191d 100%);
+}
+.valley-content-page[data-landscape="search"] { --ckb-valley-sky:#252456; }
+.valley-content-page[data-landscape="lesson"] { --ckb-valley-sky:#272044; }
+.valley-content-page[data-landscape="index"] { --ckb-valley-sky:#163c4c; }
+.valley-content-page[data-landscape="library"] { --ckb-valley-sky:#3a2650; }
+.valley-content-page .route-sky-motion {
+  position: absolute;
+  top: 3%;
+  left: -17%;
+  width: 73%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #a9a6f44a, #7ebde223 39%, transparent 70%);
+  opacity: .50;
+  pointer-events: none;
+  animation: ckb-route-sky-drift 18s cubic-bezier(.38,0,.62,1) infinite alternate;
+}
+@keyframes ckb-route-sky-drift {
+  from { transform: translate3d(0,0,0); opacity: .38; }
+  to { transform: translate3d(70%,9%,0); opacity: .62; }
+}
+.adventure-home[data-motion-paused] .route-sky-motion { animation: none; }
+@media(prefers-reduced-motion: reduce) {
+  .valley-content-page .route-sky-motion { animation: none; }
+}

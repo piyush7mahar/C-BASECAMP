@@ -1,0 +1,142 @@
+/* The interface is uppercase without rewriting text in the source. C
+   identifiers, actual program text, output and typed queries remain verbatim. */
+.app :is(h1,h2,h3,h4,h5,h6,
+  .header-nav a,.footer-links a,.hero-action,.hero-btn,.adventure-motion,
+  .section-heading > a,.eyebrow,.feature-category,.feature-type,.adventure-marker,
+  .roadmap-card > strong,.roadmap-card > small,.system-cards a > strong,
+  .system-cards a > span:not(.topic-banner),.quick-link,.browse-chip,.related-chip,
+  .filter-btn,.search-submit-btn,.result-action,.result-type-badge,.result-category,
+  .result-difficulty,.index-type,.index-category,.topic-type-badge,.topic-category,
+  .topic-difficulty,.lesson-sidebar-label,.lesson-toc a,.lesson-nav-label,
+  .lesson-nav-category,.related-topic-category,.lesson-completion-kicker,
+  .lesson-completion-links a,.lesson-related-more,.viva-answer summary,
+  .code-example button,.code-copy-btn,.difficulty-badge) {
+  text-transform: uppercase;
+}
+.app :is(.hero-pro h1,.topic-header h1,.result-title,.index-title,.lesson-nav-title,
+      .related-topic-title,.related-card h4,.home-page .feature-card h3,
+      .topic-breadcrumbs li:last-child,.lesson-context,.result-route,.result-breadcrumb,
+      .suggestion-main,input,textarea,pre,code,kbd,samp,var,
+      .code-content,.output-content,.code-line,.line-content) {
+  text-transform: none;
+}
+.app .hero-pro h1 { text-transform: uppercase; }
+
+/* Panel 1 — native answer disclosure with a quick, in-place reveal. */
+.viva-section .viva-answer summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  list-style: none;
+  cursor: pointer;
+}
+.viva-section .viva-answer summary::marker { content: ""; }
+.viva-section .viva-answer summary::-webkit-details-marker { display: none; }
+.viva-section .viva-answer summary::before {
+  content: "";
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #cab0ff;
+  border-bottom: 2px solid #cab0ff;
+  transform: rotate(-45deg);
+  transition: transform .21s cubic-bezier(.25,.7,.25,1);
+}
+.viva-section .viva-answer[open] summary::before { transform: rotate(45deg); }
+.viva-section .viva-answer[open] {
+  border-color: #a88bd084;
+  background: #121625;
+}
+.viva-section .viva-answer[open] .viva-answer-content {
+  animation: ckb-answer-unfold .26s cubic-bezier(.23,.73,.29,1) both;
+}
+@keyframes ckb-answer-unfold {
+  from { opacity: .55; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.viva-section .viva-answer summary:focus-visible {
+  outline: 2px solid #d2bcff;
+  outline-offset: 3px;
+}
+
+/* Panel 2 — a trail light under the navigation. Text and link positions do
+   not travel; only the decorative edge does. */
+.lesson-completion { position: relative; isolation: isolate; }
+.lesson-completion::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 5% 0;
+  height: 2px;
+  border-radius: 10px;
+  background: linear-gradient(90deg,#7455c200,#9a77e5 48%,#f1d79b 56%,#7455c200);
+  background-size: 230% 100%;
+  background-position: 100% 0;
+  opacity: .45;
+}
+.lesson-completion:is(:hover,:focus-within)::after {
+  opacity: .9;
+  animation: ckb-continue-trail 1.4s cubic-bezier(.18,.65,.26,1) both;
+}
+@keyframes ckb-continue-trail {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+.lesson-completion .lesson-nav-item {
+  transform: none;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+.lesson-completion .lesson-nav-item:is(:hover,:focus-visible) {
+  transform: none;
+  border-color: #9a79dc;
+  box-shadow: 0 0 0 1px #bc9bf43d;
+}
+
+/* Panel 3 — a growing active marker in the TOC, plus a separate arrow
+   nudge on related-topic links. The scroll tracking remains unchanged. */
+.lesson-toc a { position: relative; }
+.lesson-toc a[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 6px;
+  background: #d8baff;
+  transform-origin: center;
+  animation: ckb-toc-mark .26s ease-out both;
+}
+@keyframes ckb-toc-mark {
+  from { transform: scaleY(.2); opacity: .45; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+.lesson-related-links a .related-topic-arrow {
+  transition: transform .22s cubic-bezier(.23,.73,.29,1), opacity .22s ease;
+}
+.lesson-related-links a:is(:hover,:focus-visible) .related-topic-arrow {
+  transform: translateX(4px);
+  opacity: 1;
+}
+.app:has(.adventure-page-ambient[data-motion-paused]) .viva-answer[open] .viva-answer-content,
+.app:has(.adventure-page-ambient[data-motion-paused]) .lesson-completion::after,
+.app:has(.adventure-page-ambient[data-motion-paused]) .lesson-toc a[aria-current="location"]::before {
+  animation: none !important;
+}
+.app:has(.adventure-page-ambient[data-motion-paused]) .viva-answer summary::before,
+.app:has(.adventure-page-ambient[data-motion-paused]) .lesson-related-links a .related-topic-arrow {
+  transition: none !important;
+}
+.app:has(.adventure-page-ambient[data-motion-paused]) .lesson-related-links a .related-topic-arrow {
+  transform: none;
+}
+@media(prefers-reduced-motion: reduce) {
+  .app .viva-answer[open] .viva-answer-content,
+  .app .lesson-completion::after,
+  .app .lesson-toc a[aria-current="location"]::before { animation: none !important; }
+  .app .viva-answer summary::before,
+  .app .lesson-related-links a .related-topic-arrow,
+  .app .lesson-completion .lesson-nav-item { transition: none !important; }
+  .app .lesson-related-links a .related-topic-arrow { transform: none; }
+}

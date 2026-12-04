@@ -1,0 +1,95 @@
+/* The Start Learning button's lavender → warm gold, stepped shadow and
+   press feedback are repeated as small corner treatments on content panels. */
+.app [data-pixel-panel] {
+  --panel-pixel-rest: #bca1ee;
+  --panel-pixel-hot: #f5d583;
+  --panel-pixel-depth: #111123;
+  position: relative;
+}
+.app :is(.result-card,.category-card,.related-card,.quick-link,.index-link,.lesson-nav-item,
+         .roadmap-card,.feature-card,.system-cards > a)[data-pixel-panel] {
+  transition-property: border-color, background-color, box-shadow;
+  transition-duration: .18s;
+  transition-timing-function: cubic-bezier(.2,.75,.35,1);
+}
+.app :is(a,button,[role="button"])[data-pixel-panel]:is(:hover,:focus-visible) {
+  border-color: var(--panel-pixel-hot);
+  box-shadow: 3px 3px 0 var(--panel-pixel-depth), 0 0 0 1px #f5d58360;
+  transform: none !important;
+}
+.app :is(a,button,[role="button"])[data-pixel-panel]:active {
+  box-shadow: 1px 1px 0 var(--panel-pixel-depth), 0 0 0 1px #f5d58370;
+}
+.app [data-pixel-panel]:not(.lesson-completion)::after,
+.app .lesson-completion[data-pixel-panel]::before,
+.adventure-home .adventure-section--concepts .feature-card.has-topic-art[data-pixel-panel]::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: auto 3px 2px auto;
+  width: 13px;
+  height: 6px;
+  border: none;
+  border-radius: 0;
+  background: currentColor;
+  color: var(--panel-pixel-rest);
+  clip-path: polygon(0 66%,56% 66%,56% 34%,78% 34%,78% 0,100% 0,100% 100%,0 100%);
+  opacity: .52;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(0,0);
+  animation: panel-pixel-edge 6.4s cubic-bezier(.28,.65,.32,1) infinite paused;
+  transition: color .18s ease, opacity .18s ease, transform .16s ease;
+}
+/* Larger panels have a wider edge; list rows keep a tiny stamp. */
+.app :is(.viva-section,.practice-section,.lesson-completion,.topic-prototype,
+          .comparison-table,.code-example,.category-card,.result-card)[data-pixel-panel] {
+  --panel-pixel-rest: #c7abf3;
+}
+.app :is(.result-card,.code-example,.category-card,.viva-section)[data-pixel-panel]::after,
+.app .lesson-completion[data-pixel-panel]::before {
+  width: 20px;
+  height: 8px;
+}
+.app [data-pixel-panel][data-pixel-inview]:not(.lesson-completion)::after,
+.app .lesson-completion[data-pixel-inview]::before,
+.adventure-home .adventure-section--concepts .feature-card.has-topic-art[data-pixel-inview]::after {
+  animation-play-state: running;
+}
+.app [data-pixel-panel]:nth-child(3n)::after { animation-delay: -2.2s; }
+.app [data-pixel-panel]:nth-child(4n)::after { animation-delay: -4.1s; }
+.app [data-pixel-panel]:not(.lesson-completion):is(:hover,:focus-within)::after,
+.app .lesson-completion[data-pixel-panel]:is(:hover,:focus-within)::before {
+  animation: none !important;
+  color: var(--panel-pixel-hot);
+  opacity: .96;
+  transform: translate(-2px,-1px);
+}
+.app :is(a,button,[role="button"])[data-pixel-panel]:active::after {
+  transform: translate(0,0);
+}
+@keyframes panel-pixel-edge {
+  0%,72%,100% { opacity: .48; color: var(--panel-pixel-rest); }
+  43% { opacity: .85; color: var(--panel-pixel-hot); }
+}
+.app:has(.adventure-home[data-motion-paused]) [data-pixel-panel]::after,
+.app:has(.adventure-home[data-motion-paused]) .lesson-completion[data-pixel-panel]::before {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+.app:has(.adventure-page-ambient[data-motion-paused]) .lesson-completion::after,
+.app:has(.adventure-page-ambient[data-motion-paused]) .lesson-toc a[aria-current="location"]::before {
+  animation: none !important;
+}
+@media(prefers-reduced-motion: reduce) {
+  .app [data-pixel-panel],
+  .app [data-pixel-panel]::after,
+  .app .lesson-completion[data-pixel-panel]::before,
+  .app .lesson-completion::after,
+  .app .lesson-toc a[aria-current="location"]::before {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

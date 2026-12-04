@@ -1,0 +1,291 @@
+/* One mountain valley, not unrelated effects: staggered wind moves the close
+   grass and flowers fastest, the clouds gently, and the ridges slowest. */
+.adventure-home .meadow-life--distant { opacity: .60; }
+.adventure-home .meadow-life--distant .breeze-flowers { opacity: .75; }
+.adventure-home .breeze-ribbon {
+  fill: none;
+  stroke: #d6f4ec;
+  stroke-width: 3;
+  opacity: .25;
+  transform-box: fill-box;
+  animation: meadow-wind-cross 7.6s linear infinite;
+}
+.adventure-home .breeze-ribbons > g:nth-child(2n) .breeze-ribbon { animation-delay: -3.1s; }
+.adventure-home .breeze-ribbons > g:nth-child(3n) .breeze-ribbon { animation-delay: -5.7s; animation-duration: 9.4s; }
+.adventure-home .breeze-petal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: meadow-petal 8.4s linear infinite;
+}
+.adventure-home .breeze-petals > g:nth-child(2n) .breeze-petal { animation-delay: -3.2s; }
+.adventure-home .breeze-petals > g:nth-child(3n) .breeze-petal { animation-delay: -5.6s; animation-duration: 10.7s; }
+.adventure-home .breeze-flower {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: meadow-flower-sway 3.9s ease-in-out infinite;
+}
+.adventure-home .breeze-flowers > g:nth-child(3n) .breeze-flower { animation-delay: -.42s; }
+.adventure-home .breeze-flowers > g:nth-child(4n) .breeze-flower { animation-delay: -.83s; }
+.adventure-home .breeze-flowers > g:nth-child(5n) .breeze-flower { animation-delay: -.22s; animation-duration: 4.5s; }
+.adventure-home .hero-svg .panorama-grass-tuft {
+  animation-name: meadow-grass-bend;
+  animation-duration: 3.9s;
+}
+.adventure-home .hero-svg .panorama-grass > g:nth-child(3n) .panorama-grass-tuft { animation-delay: -.45s; }
+.adventure-home .hero-svg .panorama-grass > g:nth-child(4n) .panorama-grass-tuft { animation-delay: -.88s; }
+.adventure-home .hero-pro::before {
+  height: 80px;
+  background: linear-gradient(transparent, #080a0fb5);
+}
+@keyframes meadow-wind-cross {
+  0% { transform: translate(-34px, 3px); opacity: 0; }
+  18% { opacity: .44; }
+  69% { opacity: .31; }
+  100% { transform: translate(126px, -8px); opacity: 0; }
+}
+@keyframes meadow-petal {
+  0% { transform: translate(0, 8px) rotate(-10deg); opacity: 0; }
+  19% { opacity: .79; }
+  51% { transform: translate(42px, -12px) rotate(48deg); opacity: .67; }
+  77% { opacity: .45; }
+  100% { transform: translate(102px, -1px) rotate(125deg); opacity: 0; }
+}
+@keyframes meadow-flower-sway {
+  0%, 100% { transform: rotate(-8deg); }
+  41% { transform: rotate(15deg); }
+  66% { transform: rotate(4deg); }
+}
+@keyframes meadow-grass-bend {
+  0%, 100% { transform: skewX(6deg); }
+  41% { transform: skewX(-22deg); }
+  66% { transform: skewX(-8deg); }
+}
+.adventure-home[data-motion-paused] :is(.breeze-flower, .breeze-ribbon, .breeze-petal, .panorama-grass-tuft) {
+  animation: none !important;
+}
+.adventure-home[data-motion-paused] :is(.breeze-ribbon, .breeze-petal) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home :is(.breeze-flower, .breeze-ribbon, .breeze-petal, .panorama-grass-tuft) {
+    animation: none !important;
+  }
+  .adventure-home :is(.breeze-ribbon, .breeze-petal) { opacity: 0; }
+}
+
+/* Header backdrop breathes gently even before focusing search. The form itself
+   never moves, and the light never overlays text or hit targets. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center 120%, #a481f53d, transparent 61%);
+  opacity: .3;
+  animation: valley-header-breathe 9s ease-in-out infinite;
+}
+.site-header .header-container { position: relative; }
+.site-header .header-nav a { position: relative; }
+.site-header .header-nav a::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  bottom: 3px;
+  left: 10%;
+  right: 10%;
+  pointer-events: none;
+  background: #e0c9ff;
+  transform: scaleX(0);
+  transition: transform .22s ease;
+}
+.site-header .header-nav a:is(:focus-visible,:hover)::after { transform: scaleX(1); }
+@keyframes valley-header-breathe {
+  0%, 100% { opacity: .25; }
+  50% { opacity: .75; }
+}
+.app:has(.adventure-home[data-motion-paused]) .site-header::before {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header::before { animation: none !important; }
+  .site-header .header-nav a::after { transition: none; }
+}
+
+/* Original ground sprites; cropped scenery cannot hide them on small screens. */
+.adventure-home .ground-companions {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: clamp(18px, 9vw, 168px);
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+}
+.adventure-home .ground-computer { width: clamp(62px, 8vw, 124px); height: auto; }
+.adventure-home .ground-python { width: clamp(37px, 4.8vw, 76px); height: auto; }
+.ground-computer__body, .ground-python__body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.ground-computer__body { animation: valley-companion-settle 7.1s cubic-bezier(.43,0,.55,1) infinite; }
+.ground-python__body { animation: valley-python-glide 7.1s cubic-bezier(.43,0,.55,1) infinite; }
+.ground-computer__prompt { animation: valley-header-breathe 5s ease-in-out infinite; }
+@keyframes valley-companion-settle {
+  0%, 62%, 100% { transform: translateY(0); }
+  78%, 86% { transform: translateY(-3px); }
+}
+@keyframes valley-python-glide {
+  0%, 100% { transform: translateX(0); }
+  40%, 66% { transform: translateX(11px); }
+}
+@media (max-width: 420px) {
+  .adventure-home .ground-companions { gap: 7px; }
+}
+
+/* Reuse the valley on all non-home routes, as a dark scenic backdrop.
+   Do not touch the result grid, lesson anchors, or sticky table of contents. */
+.valley-content-page {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding-bottom: 48px;
+}
+.valley-content-page .adventure-page-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.valley-content-page .section-landscape--page {
+  position: sticky;
+  top: var(--header-height, 64px);
+  width: 100%;
+  height: calc(100vh - var(--header-height, 64px));
+  height: calc(100svh - var(--header-height, 64px));
+  z-index: auto;
+  opacity: .44;
+}
+.valley-content-page .adventure-page-ambient {
+  z-index: -1;
+}
+.valley-content-page .section-landscape--page::after {
+  background: linear-gradient(180deg, #0b1028af, #0b10286b 42%, #070a11f5);
+}
+.valley-content-page .section-landscape--page svg {
+  opacity: .88;
+  transform: translateY(7%);
+}
+.valley-content-page .section-landscape--page .breeze-flowers > g:nth-child(even),
+.valley-content-page .section-landscape--page .breeze-petals > g:nth-child(even) { display: none; }
+/* Fixed control must be outside the negative backdrop stacking layer. */
+.valley-content-page > .adventure-page-ambient {
+  z-index: auto;
+}
+.valley-content-page > .adventure-page-ambient > .section-landscape {
+  z-index: -1;
+}
+.valley-content-page .adventure-page-pause {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90;
+  pointer-events: auto;
+  box-shadow: 0 3px 12px #090b16b3;
+}
+.valley-content-page .adventure-page-ambient[data-motion-paused] .section-landscape--page {
+  opacity: .34;
+}
+.adventure-home[data-motion-paused] :is(.ground-computer__body, .ground-computer__prompt, .ground-python__body) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home :is(.ground-computer__body, .ground-computer__prompt, .ground-python__body) { animation: none !important; }
+}
+
+/* Gentle, controlled motion for text, without continuously moving anything
+   someone is trying to read. */
+.adventure-home .hero-pro .hero-inner h1 {
+  animation: valley-title-reveal .78s cubic-bezier(.18,.72,.3,1) .08s both;
+}
+.adventure-home .hero-pro .hero-label { animation: valley-title-reveal .59s ease-out both; }
+.adventure-home .hero-pro .hero-sub { animation: valley-title-reveal .65s ease-out .21s both; }
+.adventure-home .hero-pro .hero-ctas { animation: valley-title-reveal .65s ease-out .31s both; }
+@keyframes valley-title-reveal {
+  from { opacity: .60; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.adventure-home[data-motion-paused] .hero-pro .hero-inner :is(h1,.hero-label,.hero-sub,.hero-ctas) {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home .hero-pro .hero-inner :is(h1,.hero-label,.hero-sub,.hero-ctas) {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Course cards carry original topic-specific art, not stock pictures. */
+.adventure-home :is(.roadmap-card, .feature-card).has-topic-art {
+  padding: 0 0 14px;
+  overflow: hidden;
+}
+.adventure-home .has-topic-art > :not(.topic-banner) { margin-inline: 13px; }
+.adventure-home .has-topic-art > .adventure-marker { margin-top: 12px; }
+.adventure-home .has-topic-art > .feature-type { align-self: flex-start; }
+.adventure-home .topic-banner {
+  display: block;
+  width: 100%;
+  height: clamp(64px, 7.8vw, 109px);
+  overflow: hidden;
+  border-bottom: 1px solid #aaa1da43;
+  margin: 0 0 7px;
+}
+.adventure-home .topic-banner > svg { display: block; width: 100%; height: 100%; }
+.adventure-home .topic-banner__haze {
+  animation: valley-topic-haze 8s ease-in-out infinite alternate;
+}
+.adventure-home .topic-banner__signal {
+  opacity: .82;
+  animation: valley-topic-signal 5.7s ease-in-out infinite;
+}
+.adventure-home .has-topic-art:nth-child(2n) :is(.topic-banner__haze,.topic-banner__signal) { animation-delay: -2.3s; }
+.adventure-home .has-topic-art:nth-child(3n) :is(.topic-banner__haze,.topic-banner__signal) { animation-delay: -4.1s; }
+@keyframes valley-topic-haze {
+  from { transform: translateX(-6px); }
+  to { transform: translateX(11px); }
+}
+@keyframes valley-topic-signal {
+  0%, 100% { opacity: .70; }
+  55% { opacity: 1; }
+}
+.adventure-home .hero-pro .hero-inner h1 { animation: none; }
+.adventure-home .hero-pro .hero-inner .valley-title-line {
+  display: block;
+  animation: valley-title-reveal .83s cubic-bezier(.18,.72,.3,1) .08s both;
+}
+.adventure-home .hero-pro .hero-inner .valley-title-line:nth-child(2) { animation-delay: .23s; }
+.adventure-home[data-motion-paused] :is(.topic-banner__signal, .topic-banner__haze, .hero-pro .hero-inner .valley-title-line) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home :is(.topic-banner__signal, .topic-banner__haze, .hero-pro .hero-inner .valley-title-line) {
+    animation: none !important;
+  }
+}
+/* A low-opacity valley haze: it lives behind the silhouettes, never over labels. */
+.adventure-home .hero-svg .layer-mist {
+  animation: valley-haze-drift 29s cubic-bezier(.42,0,.58,1) infinite;
+}
+@keyframes valley-haze-drift {
+  0%, 100% { transform: translate(-8px, 5px); opacity: .14; }
+  50% { transform: translate(16px, 2px); opacity: .29; }
+}
+.adventure-home[data-motion-paused] .hero-svg .layer-mist {
+  animation: none !important;
+  opacity: .18;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home .hero-svg .layer-mist { animation: none !important; opacity: .18; }
+}

@@ -1,0 +1,45 @@
+/* Search-only: existing sidebar stays sticky; a single inner area scrolls. */
+@media (min-width: 901px) {
+  .search-results-page .results-container > .filters {
+    --search-filter-top: calc(var(--search-header-height, var(--header-height, 64px)) + 1rem);
+    --search-filter-rest: 1rem;
+    align-self: start;
+    top: var(--search-filter-top);
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    max-height: calc(100vh - var(--search-filter-top) - var(--search-filter-rest));
+    display: flex;
+    flex-direction: column;
+  }
+
+  @supports (height: 100dvh) {
+    .search-results-page .results-container > .filters {
+      max-height: calc(100dvh - var(--search-filter-top) - var(--search-filter-rest));
+    }
+  }
+
+  .search-results-page .search-filter-scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    min-width: 0;
+    max-height: inherit;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: .25rem .625rem 1.125rem .375rem;
+    scroll-padding-block: .5rem 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: #7d6d9d #1c1b2b;
+  }
+
+  .search-results-page .search-filter-scroll[data-scrollable="true"] { overscroll-behavior-y: contain; }
+  .search-results-page .search-filter-scroll:focus-visible {
+    outline: 2px solid #e1d5ff;
+    outline-offset: -2px;
+    border-radius: 3px;
+  }
+  .search-results-page .search-filter-scroll::-webkit-scrollbar { width: 7px; }
+  .search-results-page .search-filter-scroll::-webkit-scrollbar-track { background: #1c1b2b; border-radius: 4px; }
+  .search-results-page .search-filter-scroll::-webkit-scrollbar-thumb { background: #7d6d9d; border-radius: 4px; }
+  .search-results-page .search-filter-scroll::-webkit-scrollbar-thumb:hover { background: #9d8bbf; }
+}

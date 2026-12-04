@@ -1,0 +1,76 @@
+/* Native pixel-art terrain. Vegetation and page content do not move with the ridges. */
+.adventure-home .pixel-ridge {
+  transform-box: view-box;
+  transform-origin: center bottom;
+}
+.adventure-home .pixel-ridge--far  { animation: pixel-ridge-depth 32s ease-in-out infinite alternate; --ridge-travel: 14px; }
+.adventure-home .pixel-ridge--mid  { animation: pixel-ridge-depth 25s ease-in-out -9s infinite alternate; --ridge-travel: -23px; }
+.adventure-home .pixel-ridge--near { animation: pixel-ridge-depth 19s ease-in-out -4s infinite alternate; --ridge-travel: 31px; }
+.adventure-home .pixel-ridge-glints { animation: pixel-ridge-glint 8s steps(1, end) infinite; }
+@keyframes pixel-ridge-depth {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(var(--ridge-travel)); }
+}
+@keyframes pixel-ridge-glint {
+  0%, 73%, 100% { opacity: .16; }
+  22%, 43% { opacity: .72; }
+  34%, 58% { opacity: .35; }
+}
+/* The hero's ridge artwork is repeated at full width behind the lower sections. */
+.adventure-home .adventure-lower {
+  max-width: none;
+  width: 100%;
+  padding-inline: 0;
+}
+.adventure-home .adventure-lower > .adventure-section {
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline: max(24px, calc((100% - 1132px) / 2));
+  background: transparent;
+}
+.adventure-home .adventure-lower > .adventure-section--system {
+  padding-block: 58px;
+}
+.adventure-home .section-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #111726 0%, #273d73 54%, #131d34 100%);
+}
+.adventure-home .section-landscape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #090a12 0%, #141d3d18 38%, #0c122033 73%, #090a12 100%);
+}
+.adventure-home .section-landscape svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .87;
+}
+.adventure-home .section-landscape--path svg { transform: scale(1.03) translateY(8%); }
+.adventure-home .section-landscape--concepts svg { transform: scale(1.06); }
+.adventure-home .section-landscape--system svg { transform: scale(1.12) translateY(-8%); }
+.adventure-home .adventure-lower :is(.feature-card, .roadmap-card, .system-cards a) {
+  background: #151823;
+  border-radius: 5px;
+  border-bottom: 3px solid #4a3d68;
+}
+.adventure-home .adventure-lower :is(.feature-card, .roadmap-card, .system-cards a):is(:hover, :focus-visible) {
+  background: #211b31;
+  border-bottom-color: #f5d583;
+}
+.adventure-home .adventure-lower .section-heading > a { color: #efe0ff; }
+@media (max-width: 540px) {
+  .adventure-home .adventure-lower > .adventure-section { padding-inline: 16px; }
+}
+.adventure-home[data-motion-paused] :is(.pixel-ridge, .pixel-ridge-glints) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-home :is(.pixel-ridge, .pixel-ridge-glints) { animation: none !important; }
+}

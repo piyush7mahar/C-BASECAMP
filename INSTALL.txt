@@ -1,0 +1,21 @@
+C KNOWLEDGE BASE: HIMALAYAN ADVENTURE MOTION
+Source baseline: C-KB-SEARCH-FIXED-RECHECKED-src(1).zip
+
+If you already have newer lessons or other edits, do not replace your full src.
+Copy just these paths into your working project's src:
+  pages/Home.jsx
+  styles/adventure.css
+  assets/neel-monal.svg
+
+If you independently edited Home.jsx, compare it before replacing it.
+No packages, data files, search code, lesson code, or root files changed.
+
+From the Windows project directory:
+  npm.cmd run build
+  npm.cmd run dev
+
+Open the printed local address and test Start Learning, one roadmap card,
+Pause motion / Motion paused (including after refresh), and search.
+The system's Reduced Motion setting disables homepage animations.
+Static QA and handler checks passed. Full Vite/browser testing was not possible
+in the build environment because its npm registry was unavailable.
