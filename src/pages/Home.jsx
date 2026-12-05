@@ -4,6 +4,7 @@ import TopicBanner from '../components/TopicBanner';
 import CoreBlockScene from '../components/CoreBlockScene';
 import monalSprite from '../assets/neel-monal.svg';
 import '../styles/adventure.css';
+import '../styles/home-play.css';
 import { PixelRidges, PixelClouds, MeadowGround, MeadowLife, SectionLandscape } from '../components/ValleyLandscape';
 
 const motionPreferenceKey = 'ckb-home-motion-paused';
@@ -15,8 +16,10 @@ const coreArt = { 'ptr-pointer': 'pointer', 'func-malloc': 'heap', 'algo-recursi
 
 function GroundCompanions() {
   return (
-    <div className="ground-companions" aria-hidden="true">
-      <svg className="ground-computer" shapeRendering="crispEdges" viewBox="0 0 72 57" focusable="false">
+    <div className="ground-companions">
+      <Link className="home-play-entrance home-play-entrance--computer" to="/playground">
+      <span className="home-play-label"><span className="home-play-cue" aria-hidden="true">›</span> BUILD YOUR OWN CODE</span>
+      <svg className="ground-computer" shapeRendering="crispEdges" viewBox="0 0 72 57" aria-hidden="true" focusable="false">
         <path fill="#071323" opacity=".6" d="M3 50h66v5H3z"/>
         <g className="ground-computer__body">
           <path fill="#172039" d="M5 4h58v4h5v35h-5v3H42v4h13v5H15v-5h14v-4H5V43H1V8h4z"/>
@@ -29,9 +32,11 @@ function GroundCompanions() {
           <path fill="#f2ceb8" opacity=".8" d="M16 29h5v2h-5z M48 29h5v2h-5z"/>
           <path fill="#a88ec9" d="M31 45h9v6h12v2H19v-2h12z"/>
           <path fill="#8ee4bf" d="M58 39h3v2h-3z"/>
+          <path className="home-play-cursor" fill="#d4ffec" d="M49 32h5v2h-5z"/>
         </g>
       </svg>
-      <svg className="ground-python" shapeRendering="crispEdges" viewBox="0 0 49 30" focusable="false">
+      </Link>
+      <svg className="ground-python" shapeRendering="crispEdges" viewBox="0 0 49 30" aria-hidden="true" focusable="false">
         <path fill="#071926" opacity=".65" d="M0 25h49v4H0z"/>
         <g className="ground-python__body">
           <path fill="#143528" d="M2 24h5v-4h6v-4h7v-4h8v-3h3V4h12v3h4v10h-4v3h-8v4h-6v3H2z"/>
@@ -257,7 +262,10 @@ export default function Home({ searchEngine }) {
         <div className="adventure-pixels" aria-hidden="true"><i/><i/><i/><i/></div>
         <GroundCompanions />
         <div className="adventure-camp">
-          <img className="adventure-camp__monal" src={monalSprite} alt="" width="48" height="48" />
+          <Link className="home-play-entrance home-play-entrance--neel" to="/neel-run" aria-label="Play Neel’s Himalayan Run">
+            <span className="home-play-label">FLY WITH NEEL<span className="home-play-cue" aria-hidden="true"> ›</span></span>
+            <img className="adventure-camp__monal" src={monalSprite} alt="" width="48" height="48" />
+          </Link>
           <button className="adventure-motion" type="button" onClick={toggleMotion}
             aria-label="Pause homepage motion" aria-pressed={motionPaused}>
             {motionPaused ? 'Motion paused' : 'Pause motion'}

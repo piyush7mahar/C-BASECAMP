@@ -1,3 +1,4 @@
+import { PwaControls } from './PwaControls.jsx';
 import { Link } from 'react-router-dom';
 import { SITE_NAME } from '../brand';
 
@@ -31,6 +32,11 @@ export default function Footer() {
             </ul>
           </div>
         </div>
+        <PwaControls />
+        <nav className="footer-legal" aria-label="Legal">
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </nav>
         <div className="footer-copy">
           <p>&copy; 2024 {SITE_NAME}. Built for learners.</p>
         </div>

@@ -16,14 +16,14 @@ for (const raw of ['xy', 'x'.repeat(25), '_alice', 'alice_', '@alice', 'foo bar'
 assert.equal(normalizeUsername('a'.repeat(24)), 'a'.repeat(24));
 assert.equal(formatUsername('C_7'), '@C_7');
 assert.equal(profilePath('https://example.com'), '/community');
-for (const path of ['/community', '/messages', '/privacy', '/notifications', '/u/hyun_dyo']) {
+for (const path of ['/community', '/messages', '/community/privacy', '/notifications', '/u/hyun_dyo']) {
   const meta = getMetadata(path, [], 'https://example.test');
   assert.ok(meta.tags.some(({ name, content }) => name === 'robots' && content === 'noindex,follow'));
   assert.ok(!getIndexablePaths([]).includes(path));
 }
 assert.match(source('src/components/CommunityIdentity.jsx'), /<ProfileRoleBadge role=\{profile\?\.role\}/);
 assert.doesNotMatch(source('src/components/CommunityIdentity.jsx'), /user_metadata|localStorage|HYUN_DYO|@gmail/);
-assert.match(source('src/components/HeaderAuth.jsx'), /className="header-auth__panel"[\s\S]*to="\/community"[\s\S]*to="\/messages"[\s\S]*to="\/privacy"/);
+assert.match(source('src/components/HeaderAuth.jsx'), /className="header-auth__panel"[\s\S]*to="\/community"[\s\S]*to="\/messages"[\s\S]*to=\{COMMUNITY_PRIVACY_PATH\}/);
 assert.match(source('src/App.jsx'), /lazy\(\(\) => import\('\.\/pages\/CommunityPages.jsx'\)/);
 assert.match(source('src/utils/community.js'), /throw new Error\(preferred \|\| byCode \|\| COMMUNITY_UNAVAILABLE\)/);
 for (const path of ['src/pages/MessagePages.jsx','src/pages/CommunityPages.jsx']) {

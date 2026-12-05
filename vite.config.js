@@ -5,6 +5,7 @@ import { assertPublicAuthKeys } from './src/auth/authState.js';
 import react from '@vitejs/plugin-react';
 import { writeProductionMetadata } from './scripts/generate-site.mjs';
 import { TOPIC_ID_ALIASES } from './src/data/catalogRules.js';
+import { basecampPwa } from './src/pwa/pwaBuild.mjs';
 
 function basecampMetadata() {
   let config;
@@ -26,7 +27,7 @@ function basecampMetadata() {
 export default defineConfig(({ mode }) => {
   assertPublicAuthKeys({ ...loadEnv(mode, process.cwd(), 'VITE_SUPABASE_'), ...process.env });
   return {
-    plugins: [react(), basecampMetadata()],
+    plugins: [react(), basecampMetadata(), basecampPwa()],
     base: '/',
     build: { outDir: 'dist', sourcemap: true },
     server: { port: 3000, open: true },

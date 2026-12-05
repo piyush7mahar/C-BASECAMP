@@ -7,6 +7,8 @@ import RouteEffects from './components/RouteEffects';
 import { TOPIC_ID_ALIASES } from './data/catalogRules.js';
 import { canonicalTopicPath, normalizePath } from './utils/pageMetadata.js';
 import Footer from './components/Footer';
+import LegalPage from './pages/LegalPage.jsx';
+import { COMMUNITY_PRIVACY_PATH } from './data/legalPages.js';
 import Home from './pages/Home';
 import PixelPanelObserver from './components/PixelPanelObserver';
 import { ValleyPageBackdrop } from './components/ValleyLandscape';
@@ -19,6 +21,8 @@ import Programs from './pages/Programs';
 import searchData from './data/search-index.json';
 import ErrorBoundary from './components/ErrorBoundary';
 import { buildSearchEngine } from './utils/search';
+import { needsNetwork, useNetworkOnline } from './pwa/networkState.js';
+import './styles/pwa-network.css';
 
 const CommunityPage = lazy(() => import('./pages/CommunityPages.jsx').then((module) => ({ default: module.CommunityPage })));
 const PublicProfilePage = lazy(() => import('./pages/CommunityPages.jsx').then((module) => ({ default: module.PublicProfilePage })));
@@ -26,6 +30,13 @@ const MessagesPage = lazy(() => import('./pages/MessagePages.jsx').then((module)
 const PrivacyPage = lazy(() => import('./pages/MessagePages.jsx').then((module) => ({ default: module.PrivacyPage })));
 
 const FollowNotifications = lazy(() => import('./pages/FollowNotifications.jsx'));
+const PlaygroundPage = lazy(() => import('./pages/Playground.jsx'));
+const NeelRunPage = lazy(() => import('./pages/NeelRun.jsx'));
+
+function PlayRoute({ children }) {
+  return <Suspense fallback={<p role="status" className="community-route-loading">Opening the trail…</p>}>{children}</Suspense>;
+}
+
 
 function CommunityRoute({ children }) {
   return <Suspense fallback={<p role="status" className="community-route-loading">Loading Community…</p>}>{children}</Suspense>;
@@ -51,6 +62,8 @@ function TopicRoute() {
 
 export default function App() {
   const { pathname } = useLocation();
+  const online = useNetworkOnline();
+  const networkPaused = !online && needsNetwork(pathname);
   const pagePanelRoot = useRef(null);
   const scenicPage = pathname !== '/';
   const landscape = pathname === '/search' ? 'search'
@@ -59,13 +72,22 @@ export default function App() {
     : pathname === '/programs' || pathname === '/explore' ? 'library' : 'valley';
   return (
     <AuthProvider>
-    <div className="app">
+    <div className={online ? "app" : "app pwa-network-offline"}>
       <a className="basecamp-skip" href="#main-content">Skip to content</a>
       <RouteEffects index={searchEngine.index} idAliases={TOPIC_ID_ALIASES} />
       <Header searchEngine={searchEngine} />
       <main id="main-content" tabIndex={-1} ref={pagePanelRoot} className={scenicPage ? "valley-content-page" : undefined} data-landscape={scenicPage ? landscape : undefined}>
         {scenicPage && <ValleyPageBackdrop key={pathname} />}
         <PixelPanelObserver target={pagePanelRoot} />
+        {!online && (networkPaused ? (
+          <section className="pwa-network-banner pwa-network-banner--page" aria-labelledby="pwa-offline-page-title">
+            <h1 id="pwa-offline-page-title">You’re off the trail</h1>
+            <p role="status">You’re offline. Reconnect to use accounts, profiles, and messages.</p>
+          </section>
+        ) : (
+          <p className="pwa-network-banner" role="status">You’re offline. Accounts and Community need a connection.</p>
+        ))}
+        <div className="pwa-network-route" hidden={networkPaused}>
         <ErrorBoundary>
         <Routes>
           <Route path="/" element={<Home searchEngine={searchEngine} />} />
@@ -84,10 +106,15 @@ export default function App() {
           <Route path="/u/:username" element={<CommunityRoute><PublicProfilePage /></CommunityRoute>} />
           <Route path="/messages" element={<CommunityRoute><MessagesPage /></CommunityRoute>} />
           <Route path="/notifications" element={<CommunityRoute><FollowNotifications /></CommunityRoute>} />
-          <Route path="/privacy" element={<CommunityRoute><PrivacyPage /></CommunityRoute>} />
+          <Route path="/privacy" element={<LegalPage path="/privacy" />} />
+          <Route path="/terms" element={<LegalPage path="/terms" />} />
+          <Route path="/playground" element={<PlayRoute><PlaygroundPage /></PlayRoute>} />
+          <Route path="/neel-run" element={<PlayRoute><NeelRunPage /></PlayRoute>} />
+          <Route path={COMMUNITY_PRIVACY_PATH} element={<CommunityRoute><PrivacyPage /></CommunityRoute>} />
           <Route path="*" element={<IndexedRoute />} />
         </Routes>
         </ErrorBoundary>
+        </div>
       </main>
       <Footer />
     </div>

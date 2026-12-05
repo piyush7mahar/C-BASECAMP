@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "C Basecamp",
+  "short_name": "C Basecamp",
+  "description": "Learn C programming, one summit at a time.",
+  "lang": "en",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#151323",
+  "background_color": "#151323",
+  "icons": [
+    {
+      "src": "/pwa-icons/panchachuli-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/panchachuli-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icons/panchachuli-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

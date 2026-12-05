@@ -1,3 +1,4 @@
+import { COMMUNITY_PRIVACY_PATH } from '../data/legalPages.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider.jsx';
@@ -133,7 +134,7 @@ function AccountControl({ user, profile, signOut }) {
             aria-label={count > 0 ? 'Notifications, ' + unreadDescription(count) : 'Notifications'}>
             Notifications{count > 0 && <span className="header-auth__notification-count" aria-hidden="true">{compactUnread(count)}</span>}
           </button>
-          <Link to="/privacy" onClick={() => setMode('')}>Privacy</Link>
+          <Link to={COMMUNITY_PRIVACY_PATH} onClick={() => setMode('')}>Privacy</Link>
           <button type="button" onClick={logOut} disabled={busy}>{busy ? 'Logging out…' : 'Log out'}</button>
           {failed && <p role="alert">Couldn’t log out. Try again.</p>}
         </div>

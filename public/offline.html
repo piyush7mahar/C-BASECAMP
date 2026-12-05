@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151323">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Offline | C Basecamp</title>
+  <style>
+    :root { color-scheme:dark; color:#f0ebff; background:#151323; font:100% system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center;
+      padding:calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px))
+      calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); }
+    main { width:min(100%, 32rem); padding:clamp(1.2rem,5vw,2.25rem); border:2px solid #5f527e;
+      background:#1d1931; box-shadow:6px 6px 0 #090813; }
+    svg { display:block; width:min(100%,19rem); height:auto; margin:0 0 1.1rem; }
+    .brand { font:700 .84rem ui-monospace,monospace; color:#d5c1ff; letter-spacing:.12em; }
+    h1 { margin:.4rem 0 .65rem; font-size:clamp(1.75rem,7vw,2.5rem); line-height:1.12; }
+    p { margin:.6rem 0; color:#d1c7e5; line-height:1.6; }
+    button,a { min-height:44px; display:inline-flex; align-items:center; margin:.8rem .6rem 0 0; }
+    button { border:2px solid #e4d3ff; padding:.55rem .8rem; cursor:pointer;
+      background:#cfb6ff; color:#151323; font:700 1rem system-ui,sans-serif; }
+    button[hidden] { display:none; }
+    a { color:#decbff; text-underline-offset:.2rem; }
+    button:focus-visible,a:focus-visible { outline:2px solid #f2d387; outline-offset:3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 96 27" width="288" height="81" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path fill="#382b59" d="M0 17h8v-3h7v-3h5V8h6v3h5v3h6v5h7v-4h5v-4h5V7h4V3h7v5h5v5h4v4h6v3h5v-4h5v-3h6v14H0z"/>
+      <path fill="#725f9e" d="M4 24h9v-5h6v-3h5v-3h6v4h5v4h6v2h9v-4h5v-4h5v-4h5v4h5v4h5v3h8v2h13v3H0v-3z"/>
+      <path fill="#e4d4ff" d="M20 8h6v3h5v3h-5v-2h-4v3h-5v-4h3zm38-5h7v5h5v5h-5v-3h-5v3h-5v2h-6v-4h5V7h4z"/>
+      <path fill="#e9cb83" d="M10 6h2v2h-2zm30-3h2v2h-2zm44 3h2v2h-2z"/>
+    </svg>
+    <p class="brand">C BASECAMP</p>
+    <h1>You’re off the trail</h1>
+    <p>C Basecamp couldn’t connect. Reconnect and try this page again.</p>
+    <p>Accounts and community features need an internet connection. No private data is shown offline.</p>
+    <button type="button" id="retry" hidden>Try again</button>
+    <a href="/">Go to home</a>
+  </main>
+  <script>
+    const retry = document.getElementById('retry');
+    retry.hidden = false;
+    retry.addEventListener('click', () => window.location.reload());
+  </script>
+</body>
+</html>

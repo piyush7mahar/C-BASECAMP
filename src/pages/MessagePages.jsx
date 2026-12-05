@@ -1,3 +1,4 @@
+import { COMMUNITY_PRIVACY_PATH } from '../data/legalPages.js';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider.jsx';
@@ -104,7 +105,7 @@ function MessageLayout({ title, intro, children }) {
       <nav aria-label="Community tools" className="cm-nav">
         <Link to="/community">Find learners</Link>
         <Link to="/messages" aria-current={title === 'Messages' ? 'page' : undefined}>Messages</Link>
-        <Link to="/privacy" aria-current={title === 'Privacy' ? 'page' : undefined}>Privacy</Link>
+        <Link to={COMMUNITY_PRIVACY_PATH} aria-current={title === 'Privacy' ? 'page' : undefined}>Privacy</Link>
       </nav>
     </div>
     {children}

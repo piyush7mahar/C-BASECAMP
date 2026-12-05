@@ -1,0 +1,91 @@
+.adventure-home .home-play-entrance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .18rem;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 3px 4px;
+  color: #fbf2ff;
+  text-decoration: none;
+  pointer-events: auto;
+  border: 1px solid transparent;
+  touch-action: manipulation;
+}
+
+.adventure-home .home-play-label {
+  padding: 2px 5px;
+  background: #17162ade;
+  border: 1px solid #ba9ede;
+  box-shadow: 2px 2px #131527;
+  color: #fbf2ff;
+  font: 700 clamp(.53rem, 1.05vw, .74rem)/1.35 ui-monospace, Consolas, monospace;
+  letter-spacing: .035em;
+  white-space: nowrap;
+}
+
+.adventure-home .home-play-cue { color: #bceddc; }
+
+.adventure-home .ground-companions .home-play-entrance--computer .ground-computer {
+  width: clamp(69px, 9vw, 136px);
+  max-width: 100%;
+  filter: drop-shadow(0 0 3px #7fc8ff51);
+}
+
+.adventure-home .home-play-entrance:is(:hover,:focus-visible) .home-play-label {
+  background: #32264b;
+  border-color: #e6d3ff;
+  box-shadow: 2px 2px #070812;
+}
+
+.adventure-home .home-play-entrance:focus-visible {
+  outline: 2px solid #f4e8ff;
+  outline-offset: 2px;
+}
+
+.adventure-home .home-play-entrance--computer:is(:hover,:focus-visible) .ground-computer {
+  filter: drop-shadow(0 0 5px #a6e6ff);
+}
+
+.adventure-home .home-play-entrance--neel:is(:hover,:focus-visible) .adventure-camp__monal {
+  filter: drop-shadow(0 0 4px #dabbff);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .adventure-home:not([data-motion-paused]) .home-play-cursor { animation: home-play-cursor 2.8s steps(1,end) infinite; }
+  .adventure-home:not([data-motion-paused]) .home-play-entrance { transition: transform 150ms ease; }
+  .adventure-home:not([data-motion-paused]) .home-play-entrance:is(:hover,:focus-visible) { transform: translateY(-2px); }
+}
+
+@keyframes home-play-cursor { 0%, 64%, 100% { opacity: .9; } 65%, 87% { opacity: .27; } }
+
+@media (max-width: 540px) {
+  .adventure-home .hero-pro .ground-companions {
+    left: max(6px, env(safe-area-inset-left,0px));
+    bottom: max(12px, env(safe-area-inset-bottom,0px));
+    gap: 2px;
+  }
+  .adventure-home .hero-pro .adventure-camp {
+    right: max(6px, env(safe-area-inset-right,0px));
+    gap: 3px;
+    align-items: flex-end;
+  }
+  .adventure-home .hero-pro .adventure-camp .adventure-motion {
+    padding-inline: 5px;
+    font-size: .61rem;
+  }
+}
+@media (max-width: 360px) {
+  .adventure-home .ground-companions .ground-python { width: 26px; }
+  .adventure-home .home-play-label { font-size: .52rem; letter-spacing: 0; padding-inline: 3px; }
+}
+@media (max-width: 350px) {
+  .adventure-home .home-play-entrance--computer .home-play-label,
+  .adventure-home .home-play-entrance--neel .home-play-label {
+    white-space: normal;
+    text-align: center;
+  }
+  .adventure-home .home-play-entrance--computer .home-play-label { max-width: 98px; }
+  .adventure-home .home-play-entrance--neel .home-play-label { max-width: 62px; }
+}

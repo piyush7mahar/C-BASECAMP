@@ -1,0 +1,77 @@
+/* Optional utility controls stay in the footer; they never occupy Header space. */
+.basecamp-pwa-controls {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-items: start;
+  gap: .55rem;
+  min-width: 0;
+  padding: .8rem 0;
+  border-top: 1px solid #3e3559;
+  color: #eee5ff;
+  font: 550 .82rem/1.45 var(--font-sans, sans-serif);
+}
+.basecamp-pwa-controls p { margin: .18rem 0 0; color: #cbbddc; }
+.basecamp-pwa-controls p[role="alert"] { color: #ffcfdd; }
+.basecamp-pwa-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .72rem;
+  border: 1px solid #675580;
+  border-radius: 3px;
+  background: #1e1c33;
+  box-shadow: 2px 2px 0 #101022;
+}
+.basecamp-pwa-note > * { margin: .2rem 0; min-width: 0; }
+.basecamp-pwa-note strong { color: #eadbff; }
+.basecamp-pwa-actions { display: flex; flex-wrap: wrap; align-items: center; }
+.basecamp-pwa-actions > .basecamp-pwa-button { margin: 0 .35rem .25rem 0; }
+.basecamp-pwa-button {
+  max-width: 100%;
+  min-height: 36px;
+  border: 1px solid #8167aa;
+  border-radius: 2px;
+  padding: .4rem .6rem;
+  color: #f2e7ff;
+  background: #34264d;
+  font: 700 .78rem/1.4 var(--font-sans, sans-serif);
+  cursor: pointer;
+}
+.basecamp-pwa-button:hover:not(:disabled) { color: #fff; background: #4b3766; }
+.basecamp-pwa-button:focus-visible { outline: 2px solid #f5d583; outline-offset: 2px; }
+.basecamp-pwa-button:disabled { opacity: .62; cursor: default; }
+
+/* Only the installed app is inset. Browser layout stays exactly as before. */
+html[data-basecamp-standalone] {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html[data-basecamp-standalone] body {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+html[data-basecamp-standalone] .site-header { top: env(safe-area-inset-top, 0px); }
+html[data-basecamp-standalone] .basecamp-skip {
+  inset-block-start: calc(.65rem + env(safe-area-inset-top, 0px));
+  inset-inline-start: calc(.65rem + env(safe-area-inset-left, 0px));
+}
+html[data-basecamp-standalone] .valley-content-page .adventure-page-pause {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 540px) {
+  .basecamp-pwa-note { align-items: flex-start; }
+  .basecamp-pwa-note > div:first-child { flex-basis: 100%; }
+}
+
+/* Wide iPad windows can use the sticky desktop filters even in standalone mode. */
+@media (min-width: 901px) {
+  html[data-basecamp-standalone] .search-results-page .results-container > .filters {
+    --search-filter-top: calc(var(--search-header-height, var(--header-height, 64px)) + 1rem + env(safe-area-inset-top, 0px));
+    --search-filter-rest: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}

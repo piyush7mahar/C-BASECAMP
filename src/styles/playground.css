@@ -1,0 +1,132 @@
+.c-playground {
+  --c-play-surface: #141a2f;
+  --c-play-border: #8fb8ea;
+  --c-play-soft: #d4c6fb;
+  --c-play-shadow: #0a1020;
+  position: relative;
+  box-sizing: border-box;
+  max-width: 76rem;
+  width: calc(100% - 2rem);
+  margin: clamp(1.15rem, 4vw, 3.5rem) auto;
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  color: #f0f1ff;
+}
+
+.c-playground *, .c-playground *::before, .c-playground *::after { box-sizing: border-box; }
+.c-playhead {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 2px solid var(--c-play-border);
+  background: linear-gradient(110deg, #232247, #141c33);
+  box-shadow: inset 0 2px #ecf4ff77, 5px 5px 0 var(--c-play-shadow);
+}
+.c-playhead .c-play-kicker {
+  color: #b9e1ff;
+  font: 700 .78rem/1.45 ui-monospace, monospace;
+  letter-spacing: .11em;
+  margin: 0 0 .4rem;
+}
+.c-playground .c-playhead h1 {
+  color: #fbf5ff;
+  font: 850 clamp(1.75rem, 5vw, 3.7rem)/1.08 system-ui, sans-serif;
+  letter-spacing: -.025em;
+  text-shadow: 2px 3px #5c5089;
+  margin: 0 0 .7rem;
+  overflow-wrap: anywhere;
+}
+.c-playhead p { margin: 0 0 .7rem; color: #e3e0f9; }
+.c-playground .c-play-home { color: #d8c6ff; text-decoration: underline; text-underline-offset: .22em; }
+.c-play-offline {
+  max-width: 78ch;
+  padding: .75rem .85rem;
+  margin: 1rem 0 0;
+  color: #f7e4bb;
+  background: #242336;
+  border-inline-start: 3px solid #d7a975;
+  font: 400 .94rem/1.5 system-ui, sans-serif;
+}
+.c-play-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1.1rem 0 0;
+}
+.c-play-panel {
+  min-width: 0;
+  padding: 0 .8rem .85rem;
+  border: 2px solid var(--c-play-border);
+  box-shadow: inset 0 2px #f0f7ff77, 5px 5px 0 var(--c-play-shadow);
+  background: var(--c-play-surface);
+}
+.c-play-panel-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .2rem .6rem;
+  color: #e9e5ff;
+  padding: .65rem 0;
+  font: 700 .85rem/1.35 ui-monospace, monospace;
+  letter-spacing: .07em;
+}
+.c-play-panel-label h2 { color: inherit; font: inherit; margin: 0; }
+.c-play-panel-label span { color: #bacfe9; font-size: .76rem; letter-spacing: 0; }
+.c-play-panel textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 4.5rem;
+  display: block;
+  resize: vertical;
+  overflow: auto;
+  color: #e9eeff;
+  background: #0b1221;
+  border: 1px solid #718eb8;
+  border-radius: 0;
+  padding: .7rem;
+  font: 400 1rem/1.55 ui-monospace, Consolas, monospace;
+  tab-size: 4;
+  scroll-margin-block: calc(var(--header-height, 64px) + 1rem) 5rem;
+}
+.c-play-source { white-space: pre; min-height: 9rem; }
+.c-play-help, .c-play-status {
+  margin: .55rem 0;
+  color: #e0d7f7;
+  font: 400 .86rem/1.48 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.c-play-status { border-inline-start: 2px solid #aeb6f4; padding: .25rem .6rem; }
+.c-play-buttons { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
+.c-play-buttons button {
+  min-height: 44px;
+  color: #f8f2ff;
+  background: #28243e;
+  border: 1px solid #a69cca;
+  padding: .4rem .65rem;
+  box-shadow: 2px 2px 0 #0a1120;
+  font: 700 .77rem/1.4 ui-monospace, monospace;
+  cursor: pointer;
+}
+.c-play-buttons .c-play-primary { background: #c2dfff; color: #12192b; border-color: #f5faff; }
+.c-play-buttons button:hover { background: #4c4069; }
+.c-play-buttons .c-play-primary:hover { background: #e3f2ff; }
+.c-playground :is(a,button,summary,textarea):focus-visible { outline: 2px solid #ffe8a5; outline-offset: 3px; }
+.c-play-output { min-height: 9rem; }
+.c-play-output pre {
+  max-height: 22rem;
+  overflow: auto;
+  padding: .7rem;
+  color: #d5ffe2;
+  background: #0b1221;
+  border: 1px solid #60769c;
+  font: .9rem/1.55 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 960px) {
+  .c-play-workbench { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+@media (max-width: 500px) {
+  .c-playground { width: calc(100% - 1.25rem); }
+  .c-play-panel { padding-inline: .55rem; }
+  .c-playground .c-play-source { max-height: 42dvh; }
+}

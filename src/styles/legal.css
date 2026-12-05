@@ -1,0 +1,277 @@
+.basecamp-legal {
+  position: relative;
+  max-inline-size: min(100% - 2rem, 75ch);
+  margin: clamp(1.25rem, 5vw, 4rem) auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: #eeeaf8;
+  background: #1b192c;
+  border: 1px solid #625983;
+  border-block-start: 3px solid #bca9f8;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+
+.basecamp-legal h1,
+.basecamp-legal h2 {
+  color: #f7f3ff;
+  font: 700 clamp(1.2rem, 2vw, 1.5rem)/1.35 system-ui, sans-serif;
+  text-transform: none;
+}
+
+.basecamp-legal h1 {
+  font-size: clamp(1.85rem, 5vw, 3rem);
+  margin: .25rem 0 .75rem;
+}
+
+.basecamp-legal p {
+  font: 400 1rem/1.75 system-ui, sans-serif;
+  margin: .5rem 0 .85rem;
+}
+
+.basecamp-legal .basecamp-legal__eyebrow {
+  color: #cbbbf0;
+  font: 600 .75rem/1.45 ui-monospace, monospace;
+  letter-spacing: .06em;
+}
+
+.basecamp-legal .basecamp-legal__intro { color: #dfd6f7; }
+.basecamp-legal section { margin: 1.5rem 0; }
+.basecamp-legal nav,
+.site-footer .footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+}
+
+.basecamp-legal nav {
+  border-block-start: 1px solid #625983;
+  padding-block-start: 1rem;
+}
+
+.basecamp-legal a,
+.site-footer .footer-legal a {
+  color: #d9caff;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.basecamp-legal a:focus-visible,
+.site-footer .footer-legal a:focus-visible {
+  outline: 2px solid #d9caff;
+  outline-offset: .18rem;
+}
+
+.site-footer .footer-legal { justify-content: center; }
+
+/* The public legal reader only. The existing static HTML and site footer
+   keep their previous styling; motion is never required to see the copy. */
+.basecamp-legal--pixel {
+  --legal-panel: #19182f;
+  --legal-rail: #7563a1;
+  --legal-light: #dfcbff;
+  --legal-shadow: #0a0a16;
+  max-inline-size: min(100% - 2.5rem, 71rem);
+  padding: 0;
+  background: none;
+  border: 0;
+  z-index: 1;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.basecamp-legal--pixel .legal-panel {
+  position: relative;
+  min-width: 0;
+  border: 2px solid var(--legal-rail);
+  border-radius: 0;
+  background: var(--legal-panel);
+  box-shadow: inset 0 2px #9d84c857, 6px 6px 0 var(--legal-shadow);
+}
+
+.basecamp-legal--pixel .legal-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .62fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border-color: #ad91dc;
+  background: linear-gradient(142deg, #292144, #17182c 76%);
+  margin-block-end: clamp(1.3rem, 3vw, 2rem);
+}
+
+.basecamp-legal--pixel h1 {
+  font: 850 clamp(2.15rem, 5.5vw, 4.4rem)/1.04 Inter, Arial, sans-serif;
+  letter-spacing: -.035em;
+  text-shadow: 0 3px #53416d;
+  color: #f5eaff;
+}
+.basecamp-legal--pixel .basecamp-legal__intro { max-inline-size: 58ch; }
+.basecamp-legal--pixel .basecamp-legal__intro,
+.basecamp-legal--pixel .legal-section p,
+.basecamp-legal--pixel .legal-section h2 {
+  font-family: Inter, Arial, sans-serif;
+}
+.basecamp-legal--pixel .basecamp-legal__eyebrow {
+  color: var(--legal-light);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+.basecamp-legal--pixel .legal-pixel-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  background: #252746;
+  border: 2px solid #786399;
+  box-shadow: 3px 3px 0 #100f24;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.basecamp-legal--pixel .legal-layout {
+  display: grid;
+  grid-template-columns: minmax(13.25rem, .31fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+.basecamp-legal--pixel .legal-contents {
+  position: sticky;
+  top: calc(var(--header-height, 64px) + env(safe-area-inset-top, 0px) + 1rem);
+  display: block;
+  padding: .9rem;
+}
+.basecamp-legal--pixel .legal-contents h2 {
+  padding: .12rem 0 .65rem;
+  border-bottom: 2px solid #625182;
+  font: 700 .85rem/1.5 ui-monospace, monospace;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.basecamp-legal--pixel .legal-contents ol {
+  list-style: none;
+  counter-reset: legal-chapter;
+  margin: .55rem 0 .85rem;
+  padding: 0;
+}
+.basecamp-legal--pixel .legal-contents li { counter-increment: legal-chapter; }
+.basecamp-legal--pixel .legal-contents a {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  gap: .6rem;
+  align-items: baseline;
+  min-height: 2.5rem;
+  padding: .53rem .42rem;
+  border: 1px solid transparent;
+  line-height: 1.38;
+  font-size: .875rem;
+  text-decoration: none;
+}
+.basecamp-legal--pixel .legal-contents a::before {
+  content: counter(legal-chapter, decimal-leading-zero);
+  font: 700 .73rem/1 ui-monospace, monospace;
+  color: #bba3de;
+}
+.basecamp-legal--pixel .legal-contents a:is(:hover,:focus-visible,[aria-current]) {
+  background: #33294c;
+  border-color: #9d82c1;
+  color: #fff4ff;
+  text-decoration: underline;
+}
+.basecamp-legal--pixel .legal-sections {
+  min-width: 0;
+  display: grid;
+  gap: 1.05rem;
+}
+.basecamp-legal--pixel .legal-section {
+  margin: 0;
+  padding: clamp(1rem, 3.3vw, 2rem);
+}
+.basecamp-legal--pixel .legal-section h2 {
+  margin: 0 0 .75rem;
+  padding-bottom: .6rem;
+  border-bottom: 1px dashed #695787;
+}
+.basecamp-legal--pixel .legal-section p { max-inline-size: 67ch; }
+.basecamp-legal--pixel .legal-section p:last-child { margin-block-end: 0; }
+.basecamp-legal--pixel .legal-end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: .25rem .8rem;
+}
+.basecamp-legal--pixel .legal-end nav {
+  border: 0;
+  padding: 0;
+}
+.basecamp-legal--pixel .legal-back {
+  display: inline-block;
+  padding: .5rem .8rem;
+  border: 2px solid #ae94d9;
+  background: #33294c;
+  box-shadow: 4px 4px 0 var(--legal-shadow);
+  text-decoration: none;
+  color: #fff0ff;
+  font: 700 .82rem/1.55 ui-monospace, monospace;
+}
+.basecamp-legal--pixel .legal-back:is(:hover,:focus-visible) {
+  background: #49345f;
+  text-decoration: underline;
+  box-shadow: 6px 6px 0 var(--legal-shadow);
+}
+.basecamp-legal--pixel :is(h1,h2)[id] {
+  scroll-margin-top: calc(var(--header-height, 64px) + env(safe-area-inset-top, 0px) + 1.35rem);
+}
+.basecamp-legal--pixel :is(h1,h2)[tabindex]:focus-visible { outline: 2px solid var(--legal-light); outline-offset: .26rem; }
+
+@media (hover: hover) {
+  .basecamp-legal--pixel .legal-panel:hover {
+    border-color: #ad91dc;
+    box-shadow: inset 0 2px #9d84c857, 8px 8px 0 var(--legal-shadow);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .basecamp-legal--pixel:not([data-legal-paused]) :is(.legal-panel,.legal-back,.legal-contents a) {
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .basecamp-legal--pixel:not([data-legal-paused]) [data-legal-arriving] {
+    animation: legal-pixel-arrive .34s cubic-bezier(.19,.68,.33,1) backwards;
+  }
+  .basecamp-legal--pixel:not([data-legal-paused]) [data-legal-inview] .legal-pixel-cloud {
+    animation: legal-cloud-trail 15s ease-in-out infinite alternate;
+  }
+  .basecamp-legal--pixel:not([data-legal-paused]) [data-legal-inview] .legal-pixel-ember {
+    animation: legal-camp-glint 5s steps(2, end) infinite;
+  }
+  .basecamp-legal--pixel:not([data-legal-paused]) .legal-back:active { transform: translate(2px,2px); }
+}
+@keyframes legal-pixel-arrive { from { transform: translateY(6px); } to { transform: translateY(0); } }
+@keyframes legal-cloud-trail { from { transform: translateX(-3px); } to { transform: translateX(5px); } }
+@keyframes legal-camp-glint { 0%,100% { opacity: .7; } 55% { opacity: 1; } }
+
+@media (max-width: 860px), (max-height: 660px) {
+  .basecamp-legal--pixel .legal-layout { grid-template-columns: minmax(0,1fr); }
+  .basecamp-legal--pixel .legal-contents { position: relative; top: auto; }
+  .basecamp-legal--pixel .legal-contents ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .1rem .35rem;
+  }
+  .basecamp-legal--pixel .legal-pixel-scene--camp { max-width: 10.5rem; }
+}
+@media (max-width: 560px) {
+  .basecamp-legal--pixel .legal-masthead { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+  .basecamp-legal--pixel .legal-pixel-scene--summit { max-width: 15rem; }
+  .basecamp-legal--pixel .legal-panel { box-shadow: inset 0 2px #9d84c857, 4px 4px 0 var(--legal-shadow); }
+}
+
+/* Lift the existing valley above the page paint, behind these two routes'
+   opaque cards. The existing Pause Motion keeps ownership of the sky. */
+.valley-content-page:has(.basecamp-legal--pixel) > .adventure-page-ambient > .section-landscape--page {
+  z-index: 0;
+  opacity: .62;
+}
+.valley-content-page:has(.basecamp-legal--pixel) > .adventure-page-ambient[data-motion-paused] > .section-landscape--page {
+  opacity: .56;
+}

@@ -1,10 +1,15 @@
 import { SITE_NAME } from '../brand.js';
+import { COMMUNITY_PRIVACY_PATH, LEGAL_PAGES } from '../data/legalPages.js';
+
+const DEFAULT_LEGAL_ORIGIN = 'https://c-basecamp.netlify.app';
 
 const PAGES = {
   '/': ['Learn C, one summit at a time', 'Learn C with step-by-step lessons, code, and worked examples in a Himalayan pixel-art basecamp.'],
   '/search': ['Search the C Knowledge Base', 'Find C language concepts, functions, operators, examples, and errors.'],
   '/explore': ['Explore C Topics', 'Browse C lessons by category, from fundamentals to preprocessor directives and advanced concepts.'],
   '/programs': ['C Programs & Examples', 'Browse complete C programs and worked examples to practice core programming skills.'],
+  '/playground': ['C Playground', 'Write and experiment with C code in the C Basecamp editor.'],
+  '/neel-run': ['Neel’s Himalayan Run', 'Guide Neel through snowy Himalayan ridges and dodge C programming obstacles.'],
   '/index': ['A–Z Index of C Topics', 'Find C language topics, symbols, library functions, and common errors alphabetically.'],
 };
 
@@ -21,7 +26,7 @@ const COMMUNITY_PAGES = {
   '/community': ['Find Learners', 'Find other C Basecamp learners.'],
   '/messages': ['Messages', 'Your private C Basecamp conversations.'],
   '/notifications': ['Notifications', 'Review pending C Basecamp follow requests.'],
-  '/privacy': ['Community Privacy', 'Manage who can message you.'],
+  [COMMUNITY_PRIVACY_PATH]: ['Community Privacy', 'Manage who can message and follow you.'],
 };
 
 export function getAuthPagePaths() { return Object.keys(AUTH_PAGES); }
@@ -56,14 +61,16 @@ export function getMetadata(pathname, index, origin, idAliases = {}) {
   const authPage = Object.hasOwn(AUTH_PAGES, path) ? AUTH_PAGES[path] : null;
   const community = Object.hasOwn(COMMUNITY_PAGES, path) ? COMMUNITY_PAGES[path]
     : /^\/u\/[A-Za-z0-9_]{3,24}$/.test(path) ? ['Learner Profile', 'A public C Basecamp learner profile.'] : null;
-  const listed = Object.hasOwn(PAGES, path) ? PAGES[path] : authPage || community;
+  const legal = Object.hasOwn(LEGAL_PAGES, path) ? LEGAL_PAGES[path] : null;
+  const listed = Object.hasOwn(PAGES, path) ? PAGES[path] : legal ? [legal.title, legal.description] : authPage || community;
   const isNotFound = !topic && !listed;
   const pageTitle = topic ? `${topic.title} | C Programming Reference` : listed?.[0] || 'Page Not Found';
   const description = topic?.description || listed?.[1] || 'This page or C lesson does not exist. Browse the C Basecamp index to find what you need.';
   const canonicalPath = topic ? canonicalTopicPath(topic.id) : listed ? path : null;
-  const noIndex = path === '/search' || Boolean(authPage || community) || isNotFound;
+  const noIndex = path === '/search' || path === '/neel-run' || Boolean(authPage || community) || isNotFound;
   const title = `${pageTitle} | ${SITE_NAME}`;
-  const canonical = !noIndex && canonicalPath && origin ? origin + canonicalPath : null;
+  const canonicalOrigin = origin || (legal && DEFAULT_LEGAL_ORIGIN);
+  const canonical = !noIndex && canonicalPath && canonicalOrigin ? canonicalOrigin + canonicalPath : null;
   return {
     title,
     tags: [
@@ -81,5 +88,5 @@ export function getMetadata(pathname, index, origin, idAliases = {}) {
 }
 
 export function getIndexablePaths(index) {
-  return ['/', '/explore', '/programs', '/index', ...index.map(({ id }) => canonicalTopicPath(id))];
+  return ['/', '/explore', '/programs', '/index', '/playground', ...Object.keys(LEGAL_PAGES), ...index.map(({ id }) => canonicalTopicPath(id))];
 }
