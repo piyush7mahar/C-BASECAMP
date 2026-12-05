@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import { safeNextPath } from '../auth/authState.js';
+import { cleanDisplayName, parseAuthCallback, safeNextPath } from '../auth/authState.js';
+import { EMAIL_RESEND_COOLDOWN_MS } from '../auth/emailPolicy.js';
 import ProfileAvatar from '../components/ProfileAvatar.jsx';
 import { PublicUsername } from '../components/CommunityIdentity.jsx';
 import { useMyUsername } from '../utils/community.js';
@@ -137,7 +138,7 @@ function validatePassword(password, confirmation) {
   const errors = {};
   if (password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`;
   if (password.length > 128) errors.password = 'Use no more than 128 characters.';
-  if (password !== confirmation || !confirmation) errors.confirmation = 'Enter the same password again.';
+  if (password !== confirmation || !confirmation) errors.confirmation = 'Passwords do not match.';
   return errors;
 }
 
@@ -152,6 +153,42 @@ function setValidation(form, errors, setErrors) {
   return true;
 }
 
+function ResendConfirmation({ email, queuedAt = 0 }) {
+  const auth = useAuth();
+  const [busy, run] = useAction();
+  const [deadline, setDeadline] = useState(queuedAt ? queuedAt + EMAIL_RESEND_COOLDOWN_MS : 0);
+  const [now, setNow] = useState(Date.now);
+  const [message, setMessage] = useState(null);
+  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+  useEffect(() => {
+    if (!seconds) return undefined;
+    const id = setTimeout(() => setNow(Date.now()), 1000);
+    return () => clearTimeout(id);
+  }, [seconds, deadline]);
+  async function resend() {
+    if (auth.status !== 'ready' || seconds || busy) return;
+    await run('resend', async () => {
+      setMessage(null);
+      const time = Date.now();
+      setNow(time);
+      setDeadline(time + EMAIL_RESEND_COOLDOWN_MS);
+      const result = await auth.resendConfirmation(email);
+      setMessage(result.error
+        ? { kind: 'error', text: result.error.message }
+        : { kind: 'success', text: 'If confirmation is needed for that address, check your inbox and spam folder.' });
+    });
+  }
+  return <div className="auth-resend">
+    <button className="auth-button auth-button--secondary" type="button" onClick={resend}
+      disabled={!auth.canSendAuthEmail || auth.status !== 'ready' || !!busy || seconds > 0}
+      aria-busy={!!busy}>
+      {busy ? 'Sending email…' : 'Resend confirmation'}
+    </button>
+    {seconds > 0 && <p className="auth-field-help">Resend available in {seconds}s.</p>}
+    {message && <Notice kind={message.kind}>{message.text}</Notice>}
+  </div>;
+}
+
 function CredentialPage({ signup = false }) {
   const auth = useAuth();
   const { search } = useLocation();
@@ -159,7 +196,8 @@ function CredentialPage({ signup = false }) {
   const next = nextFrom(search);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
-  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(null);
+  const [unconfirmed, setUnconfirmed] = useState('');
   const [busy, run] = useAction();
   const disabled = !auth.configured || auth.status !== 'ready' || !!busy;
   const title = signup ? 'Create your account' : 'Log in';
@@ -170,7 +208,7 @@ function CredentialPage({ signup = false }) {
     : 'Use Google or log in with your existing email and password.';
 
   if (auth.recoveryReady) return <Navigate to="/reset-password" replace />;
-  if (auth.user) return <Navigate to={next} replace />;
+  if (auth.user && !(signup && busy === 'credentials')) return <Navigate to={next} replace />;
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -182,17 +220,23 @@ function CredentialPage({ signup = false }) {
     const name = signup ? String(input.get('name') || '').trim() : '';
     const validation = {};
     const emailError = validateEmail(email);
-    if (signup && (!name || name.length > MAX_DISPLAY_NAME)) validation.name = `Enter a name of 1 to ${MAX_DISPLAY_NAME} characters.`;
+    if (signup && !cleanDisplayName(name)) validation.name = 'Enter a display name (1–80 characters), not an email address.';
     if (emailError) validation.email = emailError;
     if (signup) Object.assign(validation, validatePassword(password, String(input.get('confirmation') || '')));
     else if (!password) validation.password = 'Enter your password.';
     setError('');
+    setUnconfirmed('');
     if (!setValidation(form, validation, setFieldErrors)) return;
     await run('credentials', async () => {
       try {
         const result = signup ? await auth.signUp({ name, email, password }) : await auth.signIn({ email, password });
-        if (result.error) setError(result.error.message);
-        else if (signup && !result.data?.session) setAwaitingConfirmation(true);
+        if (!signup && result.error?.code === 'email_not_confirmed') setUnconfirmed(email);
+        else if (result.error) setError(result.error.message);
+        else if (signup && !result.data?.session) {
+          form.elements.namedItem('password').value = '';
+          form.elements.namedItem('confirmation').value = '';
+          setAwaitingConfirmation({ email, at: Date.now() });
+        }
         else navigate(next, { replace: true });
       } catch {
         setError('We couldn’t complete that request. Try again.');
@@ -216,8 +260,9 @@ function CredentialPage({ signup = false }) {
   if (awaitingConfirmation) {
     return (
       <Panel title="Check your email" description="Confirm your email address before you log in." bottom={<BackHome />}>
-        <Notice>If this address can be used to sign up, you’ll receive a confirmation link shortly. Check your spam folder if you don’t see it.</Notice>
-        <Link className="auth-button auth-button--primary" to={authLink('/login', next)}>Go to log in</Link>
+        <Notice>If confirmation is needed for <strong>{awaitingConfirmation.email}</strong>, a link will arrive shortly. Didn’t receive it? Check your spam folder.</Notice>
+        <div className="auth-result-actions"><ResendConfirmation email={awaitingConfirmation.email} queuedAt={awaitingConfirmation.at} />
+        <Link className="auth-button auth-button--primary" to={authLink('/login', next)}>Back to log in</Link></div>
       </Panel>
     );
   }
@@ -232,13 +277,17 @@ function CredentialPage({ signup = false }) {
     >
       <AuthAvailability auth={auth} />
       <Notice kind="error">{error}</Notice>
+      {unconfirmed && <div className="auth-result-actions">
+        <Notice kind="error"><strong>Email not verified.</strong> Confirm your email before logging in. Check your inbox or request another confirmation email.</Notice>
+        <ResendConfirmation email={unconfirmed} />
+      </div>}
       <GoogleButton disabled={disabled} onClick={google} label={busy === 'google' ? 'Opening Google…' : 'Continue with Google'} />
       {showEmailForm ? (
         <>
           <div className="auth-divider">or</div>
           <form className="auth-form" onSubmit={onSubmit} noValidate aria-busy={!!busy}
             aria-label={signup ? 'Sign up with email' : 'Log in with email'}>
-            {signup && <InputField label="Name" name="name" autoComplete="name" maxLength={MAX_DISPLAY_NAME} required error={fieldErrors.name} disabled={disabled} />}
+            {signup && <InputField label="Display name" name="name" autoComplete="name" maxLength={MAX_DISPLAY_NAME} required error={fieldErrors.name} disabled={disabled} />}
             <InputField label="Email" name="email" type="email" autoComplete="email" maxLength={254} required error={fieldErrors.email} disabled={disabled} />
             <InputField label="Password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} maxLength={128} required password error={fieldErrors.password} disabled={disabled}
               help={signup ? `Use at least ${MIN_PASSWORD} characters.` : null} />
@@ -250,7 +299,7 @@ function CredentialPage({ signup = false }) {
           </form>
           {!signup && !canSendAuthEmail && <p className="auth-email-note"><Link to="/forgot-password">Password reset help</Link>. This site isn’t sending password reset emails right now.</p>}
         </>
-      ) : <p className="auth-email-note">Email sign-up is unavailable because this site isn’t sending confirmation emails. Continue with Google to create an account.</p>}
+      ) : <p className="auth-email-note">Use Google on this preview, or open the production site to sign up with email.</p>}
     </Panel>
   );
 }
@@ -283,12 +332,8 @@ export function ForgotPasswordPage() {
     await run('reset', async () => {
       try {
         const result = await auth.requestPasswordReset(email);
-        // Show the same response for known and unknown emails. Only report problems unrelated to account existence.
-        if (['request_failed', 'auth_unavailable', 'over_request_rate_limit', 'email_delivery_disabled', 'network_error'].includes(result.error?.code)) {
-          setError('A reset link could not be requested right now. Try again.');
-        } else {
-          setSent(true);
-        }
+        if (result.error) setError(result.error.message);
+        else setSent(true);
       } catch {
         setError('A reset link could not be requested right now. Try again.');
       }
@@ -296,20 +341,20 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <Panel title="Reset your password"
-      description={canSendAuthEmail ? 'Enter the email address you use for C Basecamp.' : 'Password reset emails are unavailable on this site right now.'}
+    <Panel title={sent ? "Check your email" : "Reset password"}
+      description={!sent && canSendAuthEmail ? 'Enter the email address you use for C Basecamp.' : null}
       bottom={<Link to="/login">Back to log in</Link>}>
       <AuthAvailability auth={auth} />
       <Notice kind="error">{error}</Notice>
       {!canSendAuthEmail ? (
         <Notice>If you signed up with Google, go back to log in and choose Continue with Google. An existing email-and-password account can still log in with its current password.</Notice>
       ) : sent ? (
-        <Notice>If an account exists for that email, a reset link will arrive shortly.</Notice>
+        <Notice>If an account exists for that address, a password reset link has been sent. Check your inbox and spam folder.</Notice>
       ) : (
         <form className="auth-form" onSubmit={onSubmit} noValidate aria-busy={!!busy}>
           <InputField label="Email" name="email" type="email" autoComplete="email" maxLength={254} required error={fieldErrors.email} disabled={disabled} />
           <button className="auth-button auth-button--primary" type="submit" disabled={disabled}>
-            {busy ? 'Requesting link…' : 'Send reset link'}
+            {busy ? 'Sending email…' : 'Send reset link'}
           </button>
         </form>
       )}
@@ -317,11 +362,17 @@ export function ForgotPasswordPage() {
   );
 }
 
+export function ResetPasswordRoute() {
+  const { search, hash } = useLocation();
+  return search || hash ? <AuthCallbackPage mode="recovery" /> : <ResetPasswordPage />;
+}
+
 export function ResetPasswordPage() {
   const auth = useAuth();
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [completed, setCompleted] = useState(false);
+  const navigate = useNavigate();
   const [busy, run] = useAction();
 
   async function onSubmit(event) {
@@ -345,11 +396,16 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <Panel title={completed ? 'Password updated' : 'Reset your password'} description={completed ? 'Your new password is ready to use.' : 'Choose a new password for your C Basecamp account.'}
-      bottom={<Link to={completed && auth.user ? ACCOUNT : '/login'}>{completed && auth.user ? 'Go to your account' : 'Back to log in'}</Link>}>
+    <Panel title={completed ? 'Password updated' : 'Create new password'} description={completed ? 'Your C Basecamp password has been changed.' : 'Choose a new password for your C Basecamp account.'}
+      bottom={!completed && <Link to="/login">Back to log in</Link>}>
       <AuthAvailability auth={auth} />
       <Notice kind="error">{error}</Notice>
-      {completed ? <Notice kind="success">Your password was updated.</Notice> :
+      {completed ? <button type="button" className="auth-button auth-button--primary" disabled={!!busy}
+        onClick={() => run('logout', async () => {
+          const result = await auth.signOut();
+          if (result.error) setError(result.error.message);
+          else navigate('/login', { replace: true });
+        })}>{busy ? 'Signing out…' : 'Log in'}</button> :
         auth.configured && auth.status === 'ready' && (auth.recoveryReady ? (
           <form className="auth-form" onSubmit={onSubmit} noValidate aria-busy={!!busy}>
             <InputField label="New password" name="password" autoComplete="new-password" maxLength={128} required password error={fieldErrors.password} disabled={!!busy}
@@ -369,64 +425,95 @@ export function ResetPasswordPage() {
   );
 }
 
-export function AuthCallbackPage() {
+export function AuthCallbackPage({ mode = 'legacy' }) {
   const auth = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const exchange = useRef(null);
   const originalUrl = useRef(typeof window === 'undefined' ? '' : window.location.href);
   const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const { completeCallback } = auth;
+  const info = parseAuthCallback(originalUrl.current, globalThis.window?.location.origin);
+  const needsConsent = info.kind === 'token';
+  const waiting = needsConsent && attempt === 0;
 
   useEffect(() => {
-    if (!auth.configured || auth.status !== 'ready') return undefined;
-    let cancelled = false;
-    // StrictMode may re-run the effect. Reuse the exchange rather than
-    // consuming a one-time auth code twice.
-    if (!exchange.current) exchange.current = Promise.resolve()
-      .then(() => completeCallback(originalUrl.current))
-      .catch(() => ({ error: true }));
-    exchange.current.then((reply) => {
-      if (cancelled) return;
+    // Keep the one-time credential in this mounted page only. Remove it from
+    // the address bar even while the SDK starts or the user reads the prompt.
+    if (window.location.search || window.location.hash) window.history.replaceState(window.history.state, '', pathname);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (waiting || !auth.configured || auth.status !== 'ready') return undefined;
+    let active = true;
+    if (exchange.current?.attempt !== attempt) {
+      exchange.current = { attempt, promise: Promise.resolve()
+        .then(() => completeCallback(originalUrl.current))
+        .catch(() => ({ error: { code: 'network_error', message: 'Unable to reach C Basecamp. Check your connection and try again.' } })) };
+    }
+    exchange.current.promise.then((reply) => {
+      if (!active) return;
       if (reply.error || !reply.data) {
-        window.history.replaceState(window.history.state, '', pathname);
-        setResult('failed');
+        setResult({ kind: 'error', error: reply.error });
         return;
       }
       if (reply.data.intent === 'email_change_pending') {
-        window.history.replaceState(window.history.state, '', pathname);
-        setResult('email-change-pending');
+        setResult({ kind: 'email-change-pending' });
         return;
       }
       if (reply.data.intent === 'recovery') {
-        navigate('/reset-password', { replace: true });
+        if (mode === 'recovery') setResult({ kind: 'reset' });
+        else navigate('/reset-password', { replace: true });
         return;
       }
-      if (reply.data.session) {
-        navigate(safeNextPath(reply.data.next) || ACCOUNT, { replace: true });
+      if (mode === 'recovery') {
+        setResult({ kind: 'error', error: { message: 'Open a valid password-reset link to continue.' } });
         return;
       }
-      window.history.replaceState(window.history.state, '', pathname);
-      setResult('confirmed');
+      if (reply.data.intent === 'signup' && reply.data.session) {
+        setResult({ kind: 'confirmed' });
+        return;
+      }
+      if (reply.data.session) navigate(safeNextPath(reply.data.next) || ACCOUNT, { replace: true });
+      else setResult({ kind: 'error' });
     });
-    return () => { cancelled = true; };
-  }, [auth.configured, auth.status, completeCallback, navigate, pathname]);
+    return () => { active = false; };
+  }, [auth.configured, auth.status, completeCallback, navigate, waiting, attempt, mode]);
 
+  if (result?.kind === 'reset') return <ResetPasswordPage />;
+  const title = result?.kind === 'confirmed' ? 'Email verified'
+    : result?.kind === 'email-change-pending' ? 'Email change pending'
+    : result?.kind === 'error' ? (mode === 'recovery' ? 'Reset link not accepted' : 'Sign-in link not accepted')
+    : mode === 'recovery' ? 'Verify password reset' : 'Confirm your account';
   return (
-    <Panel title={result === 'confirmed' ? 'Email confirmed' : result === 'email-change-pending' ? 'Email change pending' : 'Confirming your account'} bottom={<BackHome />}>
+    <Panel title={title} bottom={<BackHome />}>
       <AuthAvailability auth={auth} />
-      {!result && auth.configured && auth.status === 'ready' && <PixelLoader label="Checking your sign-in link…" />}
-      {result === 'email-change-pending' && <>
+      {waiting && <>
+        <Notice>Continue only if you requested this email from C Basecamp.</Notice>
+        <button type="button" className="auth-button auth-button--primary" disabled={auth.status !== 'ready'}
+          onClick={() => setAttempt(1)}>{info.type === 'recovery' ? 'Continue to password reset' : 'Verify email'}</button>
+      </>}
+      {!waiting && !result && auth.configured && auth.status === 'ready' && <PixelLoader label="Verifying…" />}
+      {result?.kind === 'email-change-pending' && <>
         <Notice>Check both inboxes and open any remaining confirmation link. C Basecamp keeps showing your current address until Supabase confirms the new one.</Notice>
         <Link className="auth-button auth-button--primary" to={ACCOUNT}>Back to account</Link>
       </>}
-      {result === 'failed' && (
+      {result?.kind === 'error' && (
         <>
-          <Notice kind="error">This sign-in link is invalid or expired. Go back to log in to choose an available sign-in method.</Notice>
-          <div className="auth-link-row"><Link to="/login">Go to log in</Link><Link to="/forgot-password">{auth.canSendAuthEmail ? 'Request a reset link' : 'Password reset help'}</Link></div>
+          <Notice kind="error">{result.error?.message || 'This sign-in link is invalid or expired.'}</Notice>
+          {result.error?.code === 'callback_expired' && mode !== 'recovery' &&
+            <p className="auth-field-help">If you already verified your email, go to log in. If you opened a link in a different browser, try the browser you used to sign up.</p>}
+          {['network_error', 'offline'].includes(result.error?.code) &&
+            <button type="button" className="auth-button auth-button--secondary"
+              onClick={() => { setResult(null); setAttempt((old) => old + 1); }}>Try again</button>}
+          <div className="auth-link-row"><Link to="/login">Go to log in</Link><Link to="/forgot-password">Request a reset link</Link></div>
         </>
       )}
-      {result === 'confirmed' && <Link className="auth-button auth-button--primary" to="/login">Log in</Link>}
+      {result?.kind === 'confirmed' && <>
+        <Notice kind="success">Welcome to C Basecamp. Your account is ready.</Notice>
+        <Link className="auth-button auth-button--primary" to={ACCOUNT}>Continue to account</Link>
+      </>}
     </Panel>
   );
 }

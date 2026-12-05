@@ -4,7 +4,7 @@ import {
   exchangeAuthCallback, parseAuthCallback, safeAuthError, safeNextPath,
 } from './authState.js';
 import { isAvatarColor, profileEmail, profileName, sameEmail } from './profileState.js';
-import { canRequestAuthEmails } from './emailPolicy.js';
+import { canRequestAuthEmails, emailActionOutcome } from './emailPolicy.js';
 import { isAuthConfigured, loadSupabaseClient } from './supabaseClient.js';
 
 const AuthContext = createContext(null);
@@ -111,6 +111,7 @@ export function AuthProvider({ children }) {
   }, [callbacks]);
 
   const withClient = async (run, fallback) => {
+    if (globalThis.navigator?.onLine === false) return authFailure('offline');
     if (!isAuthConfigured) return authFailure('auth_unavailable');
     let client;
     try { client = await loadSupabaseClient(); } catch { return authFailure('auth_unavailable'); }
@@ -130,16 +131,35 @@ export function AuthProvider({ children }) {
         email: address, password,
         options: {
           data: { display_name: displayName },
-          emailRedirectTo: buildCallbackUrl(window.location.origin),
+          emailRedirectTo: buildCallbackUrl(window.location.origin, 'signup'),
         },
       });
-      if (['user_already_exists', 'email_exists'].includes(result.error?.code)) {
-        return authOk({ user: null, session: null });
+      const issue = emailActionOutcome(result);
+      if (issue) return safeAuthError(issue);
+      if (result.error) return authOk({ user: null, session: null });
+      if (result.data?.session) {
+        // This build requires confirmation. Treat an unexpected session as a
+        // configuration problem, not a successful verified signup.
+        await auth.signOut({ scope: 'local' });
+        return authFail('confirmation_required', 'Email confirmation could not be started. Please contact C Basecamp support.');
       }
-      if (result.error) return safeAuthError(result.error);
-      if (!result.data.session) writeSessionMetadata(PENDING_KEY, { intent: 'signup', at: Date.now() });
+      writeSessionMetadata(PENDING_KEY, { intent: 'signup', at: Date.now() });
       return authOk(result.data);
     }, 'Could not create the account. Try again in a moment.');
+  };
+
+  const resendConfirmation = async (email) => {
+    if (!canSendAuthEmail) return authFailure('auth_email_unavailable');
+    const address = validEmail(email);
+    if (!address) return invalidEmail();
+    return withClient(async ({ auth }) => {
+      const result = await auth.resend({
+        type: 'signup', email: address,
+        options: { emailRedirectTo: buildCallbackUrl(window.location.origin, 'signup') },
+      });
+      const issue = emailActionOutcome(result);
+      return issue ? safeAuthError(issue, 'Could not request confirmation right now. Try again.') : authOk();
+    }, 'Could not request confirmation right now. Try again.');
   };
 
   const signIn = async ({ email, password }) => {
@@ -190,10 +210,9 @@ export function AuthProvider({ children }) {
     const address = validEmail(email);
     if (!address) return invalidEmail();
     return withClient(async ({ auth }) => {
-      const result = await auth.resetPasswordForEmail(address, { redirectTo: buildCallbackUrl(window.location.origin) });
-      if (result.error && !['user_not_found', 'email_not_confirmed'].includes(result.error.code)) {
-        return safeAuthError(result.error, 'Could not send the request. Try again.');
-      }
+      const result = await auth.resetPasswordForEmail(address, { redirectTo: buildCallbackUrl(window.location.origin, 'recovery') });
+      const issue = emailActionOutcome(result);
+      if (issue) return safeAuthError(issue, 'Could not send the request. Try again.');
       writeSessionMetadata(PENDING_KEY, { intent: 'recovery', at: Date.now() });
       return authOk();
     });
@@ -206,10 +225,10 @@ export function AuthProvider({ children }) {
     if (info.kind === 'email-change-note') return authOk({ intent: 'email_change_pending', session: null });
     return callbacks.run(info, () => withClient(async ({ auth }) => {
       const pending = readSessionMetadata(PENDING_KEY, PENDING_MS) ?? {};
-      writeSessionMetadata(PENDING_KEY, null);
       const recoveryEventBefore = state.current.recoveryEventVersion;
       const result = await exchangeAuthCallback(auth, info, pending);
       if (result.error) return result;
+      writeSessionMetadata(PENDING_KEY, null);
       const callbackSession = result.data.session;
       if (!callbackSession) return result;
       // Some SDK versions report recovery as an event rather than a redirect type.
@@ -324,7 +343,7 @@ export function AuthProvider({ children }) {
   const recoveryReady = Boolean(user && recovery?.userId === user.id && Date.now() - recovery.at < RECOVERY_MS);
   return <AuthContext.Provider value={{
     configured: isAuthConfigured, status, session, user, recoveryReady, canSendAuthEmail,
-    signUp, signIn, signInWithGoogle, signOut, requestPasswordReset, completeCallback,
+    signUp, signIn, signInWithGoogle, signOut, resendConfirmation, requestPasswordReset, completeCallback,
     updatePassword, refreshProfile, saveProfile, requestEmailChange,
     profile: currentProfile?.data ?? null,
     profileStatus: currentProfile?.status ?? (signedInId ? 'loading' : 'idle'),

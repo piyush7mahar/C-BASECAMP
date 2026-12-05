@@ -278,3 +278,8 @@
   line-height: 1.5;
   margin: .85rem 0 0;
 }
+
+.auth-page .auth-notice { overflow-wrap: anywhere; }
+.auth-page .auth-result-actions, .auth-page .auth-resend { display: grid; gap: .65rem; min-width: 0; }
+.auth-page .auth-field-control > input { font-size: max(16px, 1em); scroll-margin-block: 5rem 2rem; }
+.auth-page .auth-field-link { display: inline-flex; align-items: center; min-height: 44px; }

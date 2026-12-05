@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import { AuthProvider } from './auth/AuthProvider.jsx';
-import { LoginPage, SignupPage, ForgotPasswordPage, ResetPasswordPage, AuthCallbackPage, AccountPage } from './pages/AuthPages.jsx';
+import { LoginPage, SignupPage, ForgotPasswordPage, ResetPasswordRoute, AuthCallbackPage, AccountPage } from './pages/AuthPages.jsx';
 import RouteEffects from './components/RouteEffects';
 import { TOPIC_ID_ALIASES } from './data/catalogRules.js';
 import { canonicalTopicPath, normalizePath } from './utils/pageMetadata.js';
@@ -81,8 +81,8 @@ export default function App() {
         <PixelPanelObserver target={pagePanelRoot} />
         {!online && (networkPaused ? (
           <section className="pwa-network-banner pwa-network-banner--page" aria-labelledby="pwa-offline-page-title">
-            <h1 id="pwa-offline-page-title">You’re off the trail</h1>
-            <p role="status">You’re offline. Reconnect to use accounts, profiles, and messages.</p>
+            <h1 id="pwa-offline-page-title">{/^\/(?:auth|login|signup|forgot-password|reset-password)(?:\/|$)/i.test(pathname) ? "You’re offline" : "You’re off the trail"}</h1>
+            <p role="status">Reconnect to continue. Account actions are not queued.</p>
           </section>
         ) : (
           <p className="pwa-network-banner" role="status">You’re offline. Accounts and Community need a connection.</p>
@@ -99,8 +99,9 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/reset-password" element={<ResetPasswordRoute />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage key="legacy" />} />
+          <Route path="/auth/confirm" element={<AuthCallbackPage key="confirm" mode="confirm" />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/community" element={<CommunityRoute><CommunityPage /></CommunityRoute>} />
           <Route path="/u/:username" element={<CommunityRoute><PublicProfilePage /></CommunityRoute>} />

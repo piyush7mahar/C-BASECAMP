@@ -22,8 +22,8 @@
 //
 // Manual staging verification with dedicated test identities only:
 // 1. On the configured loopback preview, create a disposable test account,
-//    open the actual confirmation email link, and confirm /auth/callback
-//    processes it and opens /account. Never try registration email on hosted Free.
+//    open the actual confirmation email link, and verify /auth/confirm displays
+//    Email Verified with an Account link. Never send live mail in the automated suite.
 // 2. Use the loopback preview to request recovery for that test mailbox;
 //    open its provider-verified link and change the test password. Verify that
 //    a normal logged-in session cannot use /reset-password without recovery.
@@ -276,13 +276,13 @@ try {
     await expect(heading(page, 'Create your account')).toBeVisible();
     await expectGoogleFirst(page, emailFormsExpected ? 'Create account' : null);
     if (emailFormsExpected) {
-      for (const field of ['Name', 'Email', 'Password', 'Confirm password']) {
+      for (const field of ['Display name', 'Email', 'Password', 'Confirm password']) {
         await expect(label(page, field)).toBeVisible();
       }
       await expect(label(page, 'Password')).toHaveAttribute('autocomplete', 'new-password');
       await expect(label(page, 'Confirm password')).toHaveAttribute('type', 'password');
       // The invalid local fixture must fail before any account creation request.
-      await label(page, 'Name').fill('Local validation test');
+      await label(page, 'Display name').fill('Local validation test');
       await label(page, 'Email').fill('invalid-email');
       await label(page, 'Password').fill('test-only-passphrase');
       await label(page, 'Confirm password').fill('not-the-same');
@@ -291,8 +291,8 @@ try {
       await expect(label(page, 'Email')).toBeFocused();
       await expect(label(page, 'Confirm password')).toHaveAttribute('aria-invalid', 'true');
     } else {
-      await expect(main(page).getByText(/email sign-up is unavailable/i)).toBeVisible();
-      for (const field of ['Name', 'Email', 'Password', 'Confirm password']) {
+      await expect(main(page).getByText(/open the production site to sign up with email/i)).toBeVisible();
+      for (const field of ['Display name', 'Email', 'Password', 'Confirm password']) {
         await expect(label(page, field)).toHaveCount(0);
       }
       await expect(btn(page, 'Create account')).toHaveCount(0);
@@ -307,7 +307,7 @@ try {
     await logInForm(page);
     await link(page, resetHelpLink).click();
     await waitOn(page, '/forgot-password');
-    await expect(heading(page, 'Reset your password')).toBeVisible();
+    await expect(heading(page, 'Reset password')).toBeVisible();
     if (emailFormsExpected) {
       await expect(label(page, 'Email')).toBeVisible();
       await expect(btn(page, 'Send reset link')).toBeVisible();
@@ -317,7 +317,7 @@ try {
       await expect(label(page, 'Email')).toHaveAttribute('aria-invalid', 'true');
       await expect(label(page, 'Email')).toBeFocused();
     } else {
-      await expect(main(page).getByText(/password reset emails are unavailable/i)).toBeVisible();
+      await expect(main(page).getByText(/If you signed up with Google/i)).toBeVisible();
       await expect(label(page, 'Email')).toHaveCount(0);
       await expect(btn(page, 'Send reset link')).toHaveCount(0);
       await expect(link(page, 'Back to log in')).toBeVisible();
@@ -340,7 +340,7 @@ try {
     await expect(btn(page, 'Log out')).toHaveCount(0);
 
     await visit(page, '/reset-password');
-    await expect(heading(page, 'Reset your password')).toBeVisible();
+    await expect(heading(page, 'Create new password')).toBeVisible();
     await expect(label(page, 'New password')).toHaveCount(0);
     await expect(btn(page, 'Update password')).toHaveCount(0);
     if (staging) {
@@ -354,12 +354,12 @@ try {
 
   await group('authentication callback without a valid provider response', async (page) => {
     await visit(page, '/auth/callback'); // No OAuth code, token, or credentials supplied.
-    await expect(heading(page, 'Confirming your account')).toBeVisible();
+    await expect(heading(page, staging ? 'Sign-in link not accepted' : 'Confirm your account')).toBeVisible();
     await expect(btn(page, 'Log out')).toHaveCount(0);
     if (!staging) {
       await expect(main(page).getByText(noAccountServices)).toBeVisible();
     } else {
-      await expect(main(page).getByText(/invalid|expired|unable|failed|did not|could not|no confirmation|missing|not valid/i).first())
+      await expect(main(page).getByText(/invalid|expired|unable|failed|did not|could not|no confirmation|missing|not valid|open the link/i).first())
         .toBeVisible();
     }
   });

@@ -3,14 +3,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { canRequestAuthEmails, PUBLIC_AUTH_EMAIL_DELIVERY } from '../src/auth/emailPolicy.js';
 
-assert.equal(PUBLIC_AUTH_EMAIL_DELIVERY, false);
+assert.equal(PUBLIC_AUTH_EMAIL_DELIVERY, true);
+assert.equal(canRequestAuthEmails('https://c-basecamp.netlify.app'), true);
 for (const endpoint of ['http://localhost:3000','http://127.0.0.1:4173','http://[::1]:4173']) {
   assert.equal(canRequestAuthEmails(endpoint), true, endpoint);
 }
 for (const endpoint of ['https://basecamp.netlify.app','https://not-localhost.example','http://host.test','http://127.0.0.1.example','',undefined,'http://localhost:4173/x']) {
   assert.equal(canRequestAuthEmails(endpoint), false, endpoint);
 }
-assert.equal(canRequestAuthEmails('https://basecamp.netlify.app', true), true);
+assert.equal(canRequestAuthEmails('https://basecamp.netlify.app', true), false);
+assert.equal(canRequestAuthEmails('https://c-basecamp.netlify.app', false), false);
 assert.equal(canRequestAuthEmails('http://host.test', true), false);
 
 const scanned = [];

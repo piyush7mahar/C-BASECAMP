@@ -18,6 +18,7 @@ const AUTH_PAGES = {
   '/signup': ['Sign Up', 'Create a C Basecamp account.'],
   '/forgot-password': ['Forgot Password', 'Request a password reset.'],
   '/reset-password': ['Reset Password', 'Choose a new password for your C Basecamp account.'],
+  '/auth/confirm': ['Email Confirmation', 'Confirm your C Basecamp email address.'],
   '/auth/callback': ['Authentication', 'Return to C Basecamp after confirming your account or signing in.'],
   '/account': ['Your Account', 'View and update your C Basecamp profile.'],
 };

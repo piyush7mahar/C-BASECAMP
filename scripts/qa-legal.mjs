@@ -39,12 +39,12 @@ try {
   assert(read('src/components/Footer.jsx').includes('aria-label="Legal"'));
   assert(read('src/components/CreatorSignature.jsx').includes(PUBLIC_PROJECT_CONTACT));
   assert(read('public/_redirects').includes('/* /index.html 200'));
-  assert(!PUBLIC_AUTH_EMAIL_DELIVERY);
-  assert(!canRequestAuthEmails(origin));
+  assert(PUBLIC_AUTH_EMAIL_DELIVERY);
+  assert(canRequestAuthEmails(origin));
   assert(canRequestAuthEmails('http://localhost:3000'));
   assert.match(read('src/pages/AuthPages.jsx'), /const showEmailForm = !signup \|\| canSendAuthEmail;/);
   assert.match(read('src/auth/AuthProvider.jsx'), /provider: 'google'[\s\S]*redirectTo: buildCallbackUrl/);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
-console.log('Legal QA passed: public HTML and titles, canonical URLs, indexing, footer, moved and private settings, unchanged email/OAuth policy.');
+console.log('Legal QA passed: public HTML and titles, canonical URLs, indexing, footer, moved and private settings, production email policy, preserved OAuth route.');

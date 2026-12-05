@@ -1,4 +1,6 @@
 const CALLBACK_PATH = '/auth/callback';
+const EMAIL_CONFIRM_PATH = '/auth/confirm';
+const RESET_PATH = '/reset-password';
 const EMAIL_CHANGE_NOTE = 'Confirmation link accepted. Please proceed to confirm link sent to the other email';
 const MAX_NEXT_LENGTH = 1024;
 const PUBLIC_ENV_KEYS = ['VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY'];
@@ -64,7 +66,8 @@ export function safeNextPath(value) {
 export function parseAuthCallback(value, origin) {
   try {
     const url = new URL(value, origin);
-    if (url.origin !== origin || url.pathname.replace(/\/$/, '') !== CALLBACK_PATH || url.username || url.password) {
+    const path = url.pathname.replace(/\/$/, '');
+    if (url.origin !== origin || ![CALLBACK_PATH, EMAIL_CONFIRM_PATH, RESET_PATH].includes(path) || url.username || url.password) {
       return { kind: 'invalid' };
     }
     const params = url.searchParams;
@@ -72,7 +75,8 @@ export function parseAuthCallback(value, origin) {
     const field = (name) => params.get(name);
     if (params.has('error') || params.has('error_code') || fragment.has('error') || fragment.has('error_code')) {
       const code = params.get('error_code') || fragment.get('error_code') || params.get('error') || fragment.get('error');
-      return { kind: 'error', code: code === 'access_denied' ? 'access_denied' : 'callback_expired' };
+      const cancelled = code === 'access_denied' && path === CALLBACK_PATH;
+      return { kind: 'error', code: cancelled ? 'access_denied' : 'callback_expired' };
     }
     if (fragment.has('access_token') || fragment.has('refresh_token')) return { kind: 'invalid' };
     if (['code', 'token_hash', 'type', 'next', 'sb_flow_id'].some((name) => params.getAll(name).length > 1)) {
@@ -82,20 +86,23 @@ export function parseAuthCallback(value, origin) {
     const tokenHash = field('token_hash');
     const type = field('type');
     const next = safeNextPath(field('next'));
-    if (code && tokenHash) return { kind: 'invalid' };
-    if (!code && !tokenHash && [params.get('message'), fragment.get('message')].includes(EMAIL_CHANGE_NOTE)) {
+    if ((code && tokenHash) || (path === EMAIL_CONFIRM_PATH && tokenHash && !['email', 'signup'].includes(type))
+      || (path === RESET_PATH && tokenHash && type !== 'recovery')) return { kind: 'invalid' };
+    if (path === CALLBACK_PATH && !code && !tokenHash && [params.get('message'), fragment.get('message')].includes(EMAIL_CHANGE_NOTE)) {
       return { kind: 'email-change-note' };
     }
-    if (code && code.length <= 2048) return { kind: 'code', code, flowId: field('sb_flow_id'), next };
+    if (code && code.length <= 2048) return { kind: 'code', code, flowId: field('sb_flow_id'), next, ...(path !== CALLBACK_PATH ? { path } : {}) };
     if (tokenHash && tokenHash.length <= 2048 && ['email', 'signup', 'recovery', 'email_change'].includes(type)) {
       return { kind: 'token', tokenHash, type, next };
     }
+    if (!url.search && !url.hash) return path === CALLBACK_PATH ? { kind: 'invalid' } : { kind: 'missing' };
   } catch { /* Invalid callback URL. */ }
   return { kind: 'invalid' };
 }
 
-export function buildCallbackUrl(origin) {
-  return new URL(CALLBACK_PATH, origin).href;
+export function buildCallbackUrl(origin, intent) {
+  const path = intent === 'signup' ? EMAIL_CONFIRM_PATH : intent === 'recovery' ? RESET_PATH : CALLBACK_PATH;
+  return new URL(path, origin).href;
 }
 
 export function authOk(data = null) {
@@ -107,7 +114,7 @@ export function authFail(code, message) {
 }
 
 const ERROR_MESSAGES = Object.freeze({
-  invalid_credentials: 'That email and password did not match. Check your details and try again.',
+  invalid_credentials: 'Incorrect email or password.',
   email_not_confirmed: 'Check your inbox and confirm your email before signing in.',
   validation_failed: 'Check the details you entered and try again.',
   email_address_invalid: 'Enter a valid email address.',
@@ -117,6 +124,10 @@ const ERROR_MESSAGES = Object.freeze({
   over_email_send_rate_limit: 'Wait a moment before asking for another email.',
   provider_disabled: 'Google sign-in is not available right now. Try email sign-in instead.',
   access_denied: 'Sign-in was cancelled. You can try again when ready.',
+  offline: 'You’re offline. Reconnect to continue authentication.',
+  network_error: 'Unable to reach C Basecamp. Check your connection and try again.',
+  callback_missing: 'Open the link from your email to continue.',
+  callback_invalid: 'This link is invalid. Open the original email or request a new link.',
   callback_expired: 'This link has expired or already been used. Request a new one.',
   recovery_required: 'Open a valid password-reset link before setting a new password.',
   profile_missing: 'Your profile is not ready yet. Try again in a moment.',
@@ -126,7 +137,9 @@ const ERROR_MESSAGES = Object.freeze({
 });
 
 export function safeAuthError(error, fallback = 'Something went wrong. Try again in a moment.') {
-  const rawCode = error?.code;
+  if (error?.name === 'AuthRetryableFetchError' || error instanceof TypeError || error?.status === 0 || error?.status >= 502) return authFailure('network_error');
+  const rawCode = error?.status === 429 && !Object.hasOwn(ERROR_MESSAGES, error?.code)
+    ? 'over_request_rate_limit' : error?.code;
   const code = typeof rawCode === 'string' && Object.hasOwn(ERROR_MESSAGES, rawCode) ? rawCode : 'request_failed';
   return authFail(code, ERROR_MESSAGES[code] || fallback);
 }
@@ -138,7 +151,7 @@ export function authFailure(code) {
 export function cleanDisplayName(name) {
   if (typeof name !== 'string') return null;
   const value = name.normalize('NFC').trim().replace(/\s+/gu, ' ');
-  if (!value || [...value].length > 80 || /[\u0000-\u001f\u007f]/u.test(value)) return null;
+  if (!value || value.includes('@') || [...value].length > 80 || /[\u0000-\u001f\u007f]/u.test(value)) return null;
   return value;
 }
 
@@ -150,7 +163,10 @@ export function createCallbackCoordinator() {
       const credential = info.kind === 'code' ? info.code : info.tokenHash;
       if (!credential) return Promise.resolve().then(task);
       if (previous?.kind === info.kind && previous?.credential === credential) return previous.promise;
-      const promise = Promise.resolve().then(task);
+      const promise = Promise.resolve().then(task).then((reply) => {
+        if (['network_error', 'offline'].includes(reply?.error?.code) && previous?.promise === promise) previous = null;
+        return reply;
+      });
       previous = { kind: info.kind, credential, promise };
       return promise;
     },
@@ -161,14 +177,17 @@ export function createCallbackCoordinator() {
 /** Recovery status comes from a verified recovery email token or the SDK's PKCE redirect type. */
 export async function exchangeAuthCallback(auth, info, pending = {}) {
   if (info.kind === 'error') return authFailure(info.code);
-  if (info.kind !== 'token' && info.kind !== 'code') return authFailure('callback_expired');
+  if (info.kind !== 'token' && info.kind !== 'code') return authFailure(info.kind === 'missing' ? 'callback_missing' : 'callback_invalid');
 
   try {
     const result = info.kind === 'token'
       ? await auth.verifyOtp({ type: info.type, token_hash: info.tokenHash })
       : await auth.exchangeCodeForSession(info.code, info.flowId ? { flowId: info.flowId } : undefined);
     const session = result?.data?.session;
-    if (result?.error) return authFailure('callback_expired');
+    if (result?.error) {
+      const error = safeAuthError(result.error);
+      return ['network_error', 'over_request_rate_limit'].includes(error.error.code) ? error : authFailure('callback_expired');
+    }
     if (!session?.user?.id) {
       if (result?.data && info.kind === 'token' && info.type === 'email_change') return authOk({ intent: 'email_change_pending', session: null });
       return authFailure('callback_expired');
@@ -177,10 +196,12 @@ export async function exchangeAuthCallback(auth, info, pending = {}) {
       ? info.type === 'recovery'
       : ['recovery', 'PASSWORD_RECOVERY'].includes(result.data.redirectType);
     // Browser metadata can name a signup or keep an in-site return path, never grant recovery.
-    const intent = recovery ? 'recovery' : (info.kind === 'token' || pending.intent === 'signup' ? 'signup' : 'oauth');
+    const intent = recovery ? 'recovery'
+      : info.kind === 'token' && info.type === 'email_change' ? 'email_change'
+      : (info.kind === 'token' || info.path === EMAIL_CONFIRM_PATH || pending.intent === 'signup' ? 'signup' : 'oauth');
     const next = safeNextPath(info.next) || (pending.intent === 'oauth' ? safeNextPath(pending.next) : null) || '/account';
     return authOk({ intent, next, session });
-  } catch {
-    return authFailure('callback_expired');
+  } catch (error) {
+    return safeAuthError(error, ERROR_MESSAGES.callback_expired);
   }
 }
