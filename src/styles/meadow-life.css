@@ -158,10 +158,10 @@
 }
 .valley-content-page .section-landscape--page {
   position: sticky;
-  top: var(--header-height, 64px);
+  top: var(--basecamp-header-box-height, var(--header-height, 64px));
   width: 100%;
-  height: calc(100vh - var(--header-height, 64px));
-  height: calc(100svh - var(--header-height, 64px));
+  height: calc(100vh - var(--basecamp-header-box-height, var(--header-height, 64px)));
+  height: calc(100svh - var(--basecamp-header-box-height, var(--header-height, 64px)));
   z-index: auto;
   opacity: .44;
 }

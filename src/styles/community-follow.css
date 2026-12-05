@@ -147,3 +147,12 @@
   outline: 2px solid #ead5ff;
   outline-offset: 2px;
 }
+
+.community-view .community-follow__list-entry > div { max-width: 100%; }
+.community-view .community-follow-report .cm-report :is(select, textarea) { font-size: max(16px, 1em); }
+@media (max-width: 760px), (pointer: coarse) {
+  .community-view .community-follow__counter,
+  .community-view .community-follow__profile-link,
+  .community-view .community-profile .community-follow-report > .community-button,
+  .community-view .community-follow-report .cm-button { min-height: 44px; }
+}

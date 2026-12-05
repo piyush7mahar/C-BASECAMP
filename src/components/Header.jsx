@@ -52,12 +52,16 @@ function optionLinks(data, group) {
 export default function Header({ searchEngine }) {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeKey, setActiveKey] = useState(null);
   const [recent, setRecent] = useState(getRecent);
   const [isFocused, setIsFocused] = useState(false);
   const [animIndex, setAnimIndex] = useState(0);
   const [animFlicker, setAnimFlicker] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const headerRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
   const searchRef = useRef(null);
   const inputRef = useRef(null);
   const location = useLocation();
@@ -100,6 +104,63 @@ export default function Header({ searchEngine }) {
     mediaQuery.addEventListener('change', onChange);
     return () => mediaQuery.removeEventListener('change', onChange);
   }, []);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const form = searchRef.current;
+    if (!header || !form) return undefined;
+
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    const measure = () => {
+      root.style.setProperty('--basecamp-header-box-height', `${Math.ceil(header.getBoundingClientRect().height)}px`);
+      // The layout viewport can stay tall while the OS keyboard resizes the visual viewport.
+      const visualBottom = viewport ? viewport.offsetTop + viewport.height : root.clientHeight;
+      const usableHeight = Math.max(0, Math.floor(visualBottom - form.getBoundingClientRect().bottom - 12));
+      const headerPopupHeight = Math.max(0, Math.floor(visualBottom - header.getBoundingClientRect().bottom - 12));
+      form.style.setProperty('--basecamp-search-popup-height', `${usableHeight}px`);
+      header.style.setProperty('--basecamp-header-popup-height', `${headerPopupHeight}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    viewport?.addEventListener('resize', measure);
+    viewport?.addEventListener('scroll', measure);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(header);
+    observer?.observe(form);
+    return () => {
+      window.removeEventListener('resize', measure);
+      viewport?.removeEventListener('resize', measure);
+      viewport?.removeEventListener('scroll', measure);
+      observer?.disconnect();
+      root.style.removeProperty('--basecamp-header-box-height');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const outside = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const onEscape = (event) => {
+      if (event.key !== 'Escape' || !menuRef.current?.contains(event.target)) return;
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const desktop = window.matchMedia('(min-width: 901px)');
+    const onDesktop = (event) => { if (event.matches) setMenuOpen(false); };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    document.addEventListener('keydown', onEscape);
+    desktop.addEventListener('change', onDesktop);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+      document.removeEventListener('keydown', onEscape);
+      desktop.removeEventListener('change', onDesktop);
+    };
+  }, [menuOpen]);
 
   // Only the decorative phrase runs on a timer; focus and routing are synchronous.
   useEffect(() => {
@@ -144,6 +205,7 @@ export default function Header({ searchEngine }) {
 
   useEffect(() => {
     close();
+    setMenuOpen(false);
     if (location.pathname === '/search') {
       setQuery(new URLSearchParams(location.search).get('q') || '');
     }
@@ -174,8 +236,13 @@ export default function Header({ searchEngine }) {
     inputRef.current?.focus();
   };
 
+  const dismissTouchKeyboard = () => {
+    if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
+  };
+
   const select = (option, navigateManually = true) => {
     rememberTerm(option.term);
+    dismissTouchKeyboard();
     close();
     if (navigateManually) navigate(option.route);
   };
@@ -207,6 +274,7 @@ export default function Header({ searchEngine }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     rememberTerm(trimmedQuery);
+    dismissTouchKeyboard();
     close();
     navigate(queryRoute(trimmedQuery));
   };
@@ -225,7 +293,7 @@ export default function Header({ searchEngine }) {
   const currentPhrase = reduceMotion ? ANIM_PHRASES[0] : ANIM_PHRASES[animIndex];
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <div className="header-container">
         <Link to="/" className="logo basecamp-logo" aria-label={SITE_NAME + ' home'} onClick={handleLogo}>
           <span className="basecamp-logo__name">{SITE_NAME}</span>
@@ -247,7 +315,8 @@ export default function Header({ searchEngine }) {
               type="search"
               role="combobox"
               className={`search-input ${isFocused || query.length > 0 ? 'search-input--active' : ''}`}
-              placeholder="Search anything in C..."
+              placeholder="Search C Basecamp"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => { setQuery(e.target.value); show(); }}
               onFocus={() => { setIsFocused(true); show(); }}
@@ -304,12 +373,20 @@ export default function Header({ searchEngine }) {
         </form>
 
         <div className="header-actions">
-          <nav className="header-nav" aria-label="Main navigation">
-            <Link to="/#learning-path" aria-current={location.pathname === '/' && location.hash === '#learning-path' ? 'page' : undefined}>Learn</Link>
-            <Link to="/explore" aria-current={location.pathname === '/explore' ? 'page' : undefined}>Reference</Link>
-            <Link to="/programs" aria-current={location.pathname === '/programs' ? 'page' : undefined}>Programs</Link>
-            <Link to="/index" aria-current={location.pathname === '/index' ? 'page' : undefined}>A–Z</Link>
-          </nav>
+          <div className="header-navigation" ref={menuRef} data-expanded={menuOpen ? '' : undefined}>
+            <button type="button" className="header-compact-toggle" ref={menuButtonRef}
+              aria-expanded={menuOpen} aria-controls="header-site-navigation"
+              onClick={() => { close(); setMenuOpen((value) => !value); }}>
+              <span className="header-compact-toggle__icon" aria-hidden="true" />
+              Menu
+            </button>
+            <nav className="header-nav" id="header-site-navigation" aria-label="Main navigation">
+              <Link to="/#learning-path" aria-current={location.pathname === '/' && location.hash === '#learning-path' ? 'page' : undefined}>Learn</Link>
+              <Link to="/explore" aria-current={location.pathname === '/explore' ? 'page' : undefined}>Reference</Link>
+              <Link to="/programs" aria-current={location.pathname === '/programs' ? 'page' : undefined}>Programs</Link>
+              <Link to="/index" aria-current={location.pathname === '/index' ? 'page' : undefined}>A–Z</Link>
+            </nav>
+          </div>
           <HeaderAuth />
         </div>
       </div>

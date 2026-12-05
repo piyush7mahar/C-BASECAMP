@@ -44,16 +44,39 @@
 .basecamp-pwa-button:focus-visible { outline: 2px solid #f5d583; outline-offset: 2px; }
 .basecamp-pwa-button:disabled { opacity: .62; cursor: default; }
 
-/* Only the installed app is inset. Browser layout stays exactly as before. */
+/* Pixel treatment only: native install support is still detected by PwaControls. */
+.basecamp-pwa-button--install {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-block-size: 44px;
+  border: 2px solid #b59bdc;
+  border-radius: 0;
+  padding: .55rem .82rem;
+  background: #211b36;
+  box-shadow: 3px 3px #0c0a17, inset 0 0 0 1px #53416d;
+  font: 750 .82rem/1.3 var(--font-mono, monospace);
+  text-transform: uppercase;
+  text-align: start;
+}
+.basecamp-pwa-button--install svg { color: #d8c0f8; flex: 0 0 auto; }
+.basecamp-pwa-button--install:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px #0c0a17, inset 0 0 0 1px #53416d;
+}
+
+/* The sticky Header owns only the top inset. The body handles the sides and bottom;
+   negative side margins let the header sky bleed edge-to-edge in installed mode. */
 html[data-basecamp-standalone] {
-  scroll-padding-top: env(safe-area-inset-top, 0px);
   scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 html[data-basecamp-standalone] body {
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-html[data-basecamp-standalone] .site-header { top: env(safe-area-inset-top, 0px); }
+html[data-basecamp-standalone] .site-header {
+  margin-left: calc(0px - env(safe-area-inset-left, 0px));
+  margin-right: calc(0px - env(safe-area-inset-right, 0px));
+}
 html[data-basecamp-standalone] .basecamp-skip {
   inset-block-start: calc(.65rem + env(safe-area-inset-top, 0px));
   inset-inline-start: calc(.65rem + env(safe-area-inset-left, 0px));
@@ -68,10 +91,9 @@ html[data-basecamp-standalone] .valley-content-page .adventure-page-pause {
   .basecamp-pwa-note > div:first-child { flex-basis: 100%; }
 }
 
-/* Wide iPad windows can use the sticky desktop filters even in standalone mode. */
+/* Sticky search uses the complete measured header, including its top inset. */
 @media (min-width: 901px) {
   html[data-basecamp-standalone] .search-results-page .results-container > .filters {
-    --search-filter-top: calc(var(--search-header-height, var(--header-height, 64px)) + 1rem + env(safe-area-inset-top, 0px));
     --search-filter-rest: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -84,10 +84,15 @@
   border-radius: 0;
   padding: .7rem;
   font: 400 1rem/1.55 ui-monospace, Consolas, monospace;
+  font-size: max(16px, 1rem);
   tab-size: 4;
   scroll-margin-block: calc(var(--header-height, 64px) + 1rem) 5rem;
 }
 .c-play-source { white-space: pre; min-height: 9rem; }
+.c-playground .c-play-source[data-c-play-keyboard] {
+  min-height: 3.25rem;
+  max-height: var(--c-play-focused-height);
+}
 .c-play-help, .c-play-status {
   margin: .55rem 0;
   color: #e0d7f7;
@@ -130,3 +135,10 @@
   .c-play-panel { padding-inline: .55rem; }
   .c-playground .c-play-source { max-height: 42dvh; }
 }
+
+/* Reserve the end of the page for the landscape's motion setting. A fixed
+   overlay can cover the editor or its controls while the keyboard is open. */
+.valley-content-page.basecamp-playground-route .adventure-page-pause { position: absolute; }
+
+.valley-content-page.basecamp-playground-route { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+.valley-content-page.basecamp-playground-route .adventure-page-ambient { top: 0; bottom: 0; left: 0; right: 0; }

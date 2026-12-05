@@ -34,8 +34,7 @@
   color: #f4f0ff;
   border: 1px solid #786b9e;
   border-radius: 8px;
-  max-block-size: min(27rem, 65vh);
-  max-block-size: min(27rem, 65dvh);
+  max-block-size: min(27rem, var(--basecamp-search-popup-height, 65vh));
   padding: 0 6px 6px;
   background: #151b2d;
   box-shadow: 0 12px 32px #060a15bb;
@@ -147,11 +146,22 @@
   .site-header .search-wrapper .search-anim { right: 10px; }
   .site-header .search-wrapper .search-input { padding-inline-end: 10px; }
 }
-@media (max-width: 580px) {
-  .site-header .header-container { position: relative; }
-  .site-header .header-container .search-wrapper { position: static; }
-  .site-header .search-wrapper .basecamp-command { left: 12px; right: 12px; }
-}
 @media (forced-colors: active) {
   .site-header .basecamp-command .command-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+/* Header search also drives the results route; no second search form. */
+.search-results-page .search-header--summary { margin-block-end: clamp(.85rem, 3vw, 1.65rem); }
+.search-results-page :is(.search-header--summary h1, .browse-results-heading h1) {
+  margin: 0 0 .35rem;
+  color: var(--text);
+  font-size: clamp(1.35rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.search-results-page .search-header--summary .search-meta {
+  min-width: 0;
+  margin-block-start: .25rem;
+  overflow-wrap: anywhere;
+}
+.search-results-page :is(.no-results, .search-meta, .browse-results-heading, .result-route) { overflow-wrap: anywhere; }

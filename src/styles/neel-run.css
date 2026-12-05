@@ -197,3 +197,10 @@
   .neel-run__stage { height: clamp(12.5rem, 58vh, 16rem); }
   .neel-run__handset { align-self: stretch; align-items: center; margin-block-start: 0; }
 }
+
+/* Keep the scenery preference distinct from game Pause and off the touch
+   controls, including when short portrait users scroll to the D-pad. */
+.valley-content-page.basecamp-neel-route .adventure-page-pause { position: absolute; }
+
+.valley-content-page.basecamp-neel-route { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+.valley-content-page.basecamp-neel-route .adventure-page-ambient { top: 0; bottom: 0; left: 0; right: 0; }

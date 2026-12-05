@@ -1,23 +1,12 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 export default function NotFound() {
-  const navigate = useNavigate();
-  const search = (event) => {
-    event.preventDefault();
-    const query = new FormData(event.currentTarget).get('q').trim();
-    navigate(query ? '/search?q=' + encodeURIComponent(query) : '/search');
-  };
   return (
     <div className="page not-found-page">
       <div className="not-found">
         <h1>404</h1>
         <h2>Page not found</h2>
-        <p>Try searching for what you're looking for instead.</p>
-        <form className="search-box" onSubmit={search} role="search" aria-label="Find a C lesson">
-          <label className="visually-hidden" htmlFor="not-found-search">Search anything in C</label>
-          <input id="not-found-search" name="q" type="search" placeholder="Search anything in C..." className="nf-input" />
-          <button className="nf-btn" type="submit">Search</button>
-        </form>
+        <p>Use the site search above or try one of these C topics.</p>
         <div className="quick-links">
           <Link to="/search?q=pointer" className="quick-link">Pointers</Link>
           <Link to="/search?q=malloc" className="quick-link">malloc()</Link>

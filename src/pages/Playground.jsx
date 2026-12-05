@@ -1,14 +1,72 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/playground.css';
 
 const STARTER = '#include <stdio.h>\n\nint main(void)\n{\n    printf("Hello, C Basecamp!\\n");\n    return 0;\n}\n';
 const SOURCE_LIMIT = 48_000;
+// A phone keyboard can shrink the visual viewport without changing the
+// layout viewport. Fit the focused editor to it without chasing caret moves,
+// taking over normal page scrolling, or assuming every small window is a phone.
+function useEditorVisualViewport(editor) {
+  useEffect(() => {
+    const field = editor.current;
+    const viewport = window.visualViewport;
+    if (!field || !viewport) return undefined;
+    let baseline = 0;
+    let frame = 0;
+
+    const clear = () => {
+      cancelAnimationFrame(frame);
+      field.style.removeProperty('--c-play-focused-height');
+      field.removeAttribute('data-c-play-keyboard');
+    };
+    const fit = () => {
+      if (document.activeElement !== field || Math.abs(viewport.scale - 1) > .05 ||
+          baseline - viewport.height < 78) {
+        clear();
+        return;
+      }
+      field.setAttribute('data-c-play-keyboard', '');
+      field.style.setProperty('--c-play-focused-height', Math.max(52, Math.floor(viewport.height * .48)) + 'px');
+      const rect = field.getBoundingClientRect();
+      const header = document.querySelector('.site-header');
+      const top = Math.max(viewport.offsetTop, header?.getBoundingClientRect().bottom || 0) + 12;
+      const bottom = viewport.offsetTop + viewport.height - 14;
+      const shift = rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    const focus = () => {
+      baseline = Math.max(window.innerHeight, viewport.height);
+      schedule();
+    };
+
+    field.addEventListener('focus', focus);
+    field.addEventListener('blur', clear);
+    viewport.addEventListener('resize', schedule);
+    return () => {
+      clear();
+      field.removeEventListener('focus', focus);
+      field.removeEventListener('blur', clear);
+      viewport.removeEventListener('resize', schedule);
+    };
+  }, [editor]);
+}
+
 // The editor makes no requests and never writes drafts to account storage.
 export default function Playground() {
   const [source, setSource] = useState(STARTER);
   const [status, setStatus] = useState('Ready to edit.');
   const editor = useRef(null);
+  useEditorVisualViewport(editor);
+  useEffect(() => {
+    const main = editor.current?.closest('.valley-content-page');
+    main?.classList.add('basecamp-playground-route');
+    return () => main?.classList.remove('basecamp-playground-route');
+  }, []);
 
   function reset() {
     setSource(STARTER);

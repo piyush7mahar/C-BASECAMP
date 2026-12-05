@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { getCategoryUrl, getExploreCategories } from '../data/exploreCategories';
+import '../styles/explore-responsive.css';
 
 export default function Explore({ searchEngine }) {
   const categories = getExploreCategories(searchEngine.index);

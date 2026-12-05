@@ -1,0 +1,112 @@
+.site-footer.basecamp-footer {
+  margin-block-start: auto;
+  padding: clamp(.85rem, 3vw, 2.75rem);
+  color: #ece5fa;
+  background: linear-gradient(180deg, #221d37, #111121 72%);
+  border-block-start: 3px solid #665783;
+  font: 500 .9375rem/1.45 var(--font-sans, sans-serif);
+}
+.basecamp-footer__panel {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1.55fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(.65rem, 2.5vw, 2rem);
+  max-inline-size: 74rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.6vw, 2.1rem);
+  border: 2px solid #8b77af;
+  background: #151426;
+  box-shadow: 4px 4px 0 #0a0913, inset 0 0 0 2px #2c2542;
+}
+.basecamp-footer__panel > * { min-inline-size: 0; }
+.basecamp-footer__brand {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: .28rem;
+}
+.basecamp-footer__eyebrow, .basecamp-footer__links h2 {
+  color: #d9befc;
+  font: 750 .77rem/1.4 var(--font-mono, monospace);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.basecamp-footer__eyebrow i {
+  display: inline-block;
+  width: .42rem;
+  height: .42rem;
+  background: #a1d5bc;
+  box-shadow: 2px 2px #2b5142;
+  margin-inline-end: .3rem;
+  vertical-align: .1em;
+}
+.basecamp-footer .basecamp-footer__title {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  font: 850 clamp(1.4rem, 3.1vw, 2.15rem)/1.1 var(--font-mono, monospace);
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  color: #fbf5ff;
+  text-shadow: 2px 2px #7150a1;
+}
+.basecamp-footer__brand p { color: #ccbedb; }
+.basecamp-footer__ridge {
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-block-start: .55rem;
+  pointer-events: none;
+}
+.basecamp-footer__links h2 { margin-block-end: .25rem; }
+.basecamp-footer__links ul { list-style: none; }
+.basecamp-footer__links a, .basecamp-footer__creator a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.15rem;
+  max-inline-size: 100%;
+  color: #f0e7fa;
+  text-decoration: underline;
+  text-underline-offset: .19em;
+  text-decoration-color: #8873a7;
+  overflow-wrap: anywhere;
+}
+.basecamp-footer a:hover { color: #fff; text-decoration-color: #dcbaff; }
+.basecamp-footer a:focus-visible { outline: 2px solid #e2c3ff; outline-offset: 2px; }
+.basecamp-footer__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1.35rem;
+  border-block-start: 1px solid #5a496f;
+  padding-block-start: .5rem;
+  color: #d1c4de;
+  font-size: .84rem;
+}
+.basecamp-footer__creator {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem .65rem;
+  min-inline-size: 0;
+}
+.basecamp-footer__creator .profile-owner-badge__tooltip {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  max-inline-size: min(11rem, calc(100vw - 3.5rem));
+  transform: none;
+  white-space: normal;
+}
+.basecamp-footer__panel > .basecamp-pwa-controls { padding-block: .7rem 0; }
+@media (max-width: 760px) {
+  .basecamp-footer__panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .basecamp-footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .basecamp-footer__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (pointer: coarse) {
+  .basecamp-footer__links a, .basecamp-footer__creator a { min-block-size: 44px; }
+}

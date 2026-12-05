@@ -1,0 +1,8 @@
+/* Category tiles must not raise the page's minimum width on a 320px phone. */
+.explore-page .explore-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
+  gap: clamp(.75rem, 2.4vw, 1.5rem);
+}
+.explore-page .category-card { min-width: 0; }
+.explore-page .category-card-header { flex-wrap: wrap; gap: .35rem .6rem; }
+.explore-page :is(.category-card-header h2, .category-card p, .quick-link) { min-width: 0; overflow-wrap: anywhere; }

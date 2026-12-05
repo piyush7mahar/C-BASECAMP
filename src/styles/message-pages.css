@@ -316,3 +316,46 @@
 @media (forced-colors: active) {
   .cm-page .cm-unread { background: LinkText; forced-color-adjust: none; }
 }
+
+/* The composer is always in document flow, not fixed to a viewport that
+   shrinks when a keyboard opens. The history may scroll independently. */
+.cm-page .cm-message-list { grid-template-columns: minmax(0, 1fr); }
+.cm-page .cm-composer textarea,
+.cm-page .cm-report textarea,
+.cm-page .cm-report select {
+  font-size: max(16px, 1em);
+  scroll-margin-top: calc(var(--header-height, 64px) + 1rem);
+  scroll-margin-bottom: calc(1.35rem + env(safe-area-inset-bottom, 0px));
+}
+.cm-page .cm-composer textarea {
+  min-height: 4.5rem;
+  max-height: 16rem;
+  max-height: clamp(5rem, 42dvh, 16rem);
+}
+.cm-page .cm-composer button,
+.cm-page .cm-report button { scroll-margin-bottom: calc(1.35rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 760px) {
+  .cm-page .cm-history {
+    min-height: 6rem;
+    max-height: clamp(8rem, 38vh, 19rem);
+    max-height: clamp(8rem, 38dvh, 19rem);
+    overscroll-behavior-y: auto;
+  }
+}
+@media (max-width: 560px) {
+  .cm-page .cm-composer textarea,
+  .cm-page .cm-report textarea,
+  .cm-page .cm-report select { scroll-margin-top: 7.5rem; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .cm-page .cm-nav a,
+  .cm-page .cm-row-meta > a,
+  .cm-page .cm-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .cm-page .cm-back { display: inline-flex; align-items: center; min-height: 44px; }
+}

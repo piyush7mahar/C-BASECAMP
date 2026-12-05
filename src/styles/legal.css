@@ -37,8 +37,7 @@
 
 .basecamp-legal .basecamp-legal__intro { color: #dfd6f7; }
 .basecamp-legal section { margin: 1.5rem 0; }
-.basecamp-legal nav,
-.site-footer .footer-legal {
+.basecamp-legal nav {
   display: flex;
   flex-wrap: wrap;
   gap: .45rem 1rem;
@@ -49,23 +48,18 @@
   padding-block-start: 1rem;
 }
 
-.basecamp-legal a,
-.site-footer .footer-legal a {
+.basecamp-legal a {
   color: #d9caff;
   text-decoration: underline;
   text-underline-offset: .22em;
 }
 
-.basecamp-legal a:focus-visible,
-.site-footer .footer-legal a:focus-visible {
+.basecamp-legal a:focus-visible {
   outline: 2px solid #d9caff;
   outline-offset: .18rem;
 }
 
-.site-footer .footer-legal { justify-content: center; }
-
-/* The public legal reader only. The existing static HTML and site footer
-   keep their previous styling; motion is never required to see the copy. */
+/* Public legal reader; motion is never required to see the copy. */
 .basecamp-legal--pixel {
   --legal-panel: #19182f;
   --legal-rail: #7563a1;
@@ -136,7 +130,7 @@
 }
 .basecamp-legal--pixel .legal-contents {
   position: sticky;
-  top: calc(var(--header-height, 64px) + env(safe-area-inset-top, 0px) + 1rem);
+  top: calc(var(--basecamp-header-box-height, var(--header-height, 64px)) + 1rem);
   display: block;
   padding: .9rem;
 }
@@ -221,7 +215,7 @@
   box-shadow: 6px 6px 0 var(--legal-shadow);
 }
 .basecamp-legal--pixel :is(h1,h2)[id] {
-  scroll-margin-top: calc(var(--header-height, 64px) + env(safe-area-inset-top, 0px) + 1.35rem);
+  scroll-margin-top: calc(var(--basecamp-header-box-height, var(--header-height, 64px)) + 1.35rem);
 }
 .basecamp-legal--pixel :is(h1,h2)[tabindex]:focus-visible { outline: 2px solid var(--legal-light); outline-offset: .26rem; }
 

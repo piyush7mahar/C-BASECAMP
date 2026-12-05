@@ -8,13 +8,20 @@ const browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE_PATH
   ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {});
 const context = await browser.newContext({ baseURL });
 const page = await context.newPage();
-const signature = page.getByRole('link', { name: 'HYUN_DYO on Instagram' });
+const signature = page.locator('.site-header .creator-signature');
 const sprite = signature.locator('svg');
 try {
   for (const width of [1440, 1280, 768, 430, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(signature).toHaveText('HYUN_DYO');
+    const footerCredit = page.getByRole('contentinfo').getByRole('link', { name: 'HYUN_DYO', exact: true });
+    await expect(footerCredit).toHaveAttribute('href', destination);
+    if (width <= 900) {
+      await expect(signature).toBeHidden();
+      await expect(footerCredit).toBeVisible();
+      continue;
+    }
     await expect(signature).toBeVisible();
     await expect(page.locator('.header-nav').getByText('HYUN_DYO')).toHaveCount(0);
     const boxes = await page.evaluate(() => {
@@ -47,7 +54,8 @@ try {
   await signature.hover();
   await expect(sprite).toHaveCSS('animation-play-state', 'paused');
   await page.mouse.move(5, 110);
-  await page.locator('.header-nav a').last().focus();
+  // Desktop header Tab order is routing, Account controls, then the creator link.
+  await page.locator('.site-header .header-auth > a, .site-header .header-auth > button').last().focus();
   await page.keyboard.press('Tab');
   await expect(signature).toBeFocused();
   await expect(signature).toHaveCSS('outline-style', 'solid');

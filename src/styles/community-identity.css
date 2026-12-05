@@ -14,3 +14,9 @@
 .community-username { color: #d4bbfa; font: 650 .82rem/1.4 var(--font-mono, monospace); overflow-wrap: anywhere; }
 .community-identity .profile-owner-badge--compact .profile-owner-badge__label { padding: .05rem .22rem; gap: .12rem; font-size: .59rem; }
 .community-identity .profile-owner-badge--compact .profile-chaukhamba { width: 1.8rem; margin: 0; }
+
+/* A valid 80-character display name or 24-character handle can be one word. */
+.community-identity { max-width: 100%; }
+.community-identity__text { max-width: 100%; }
+.community-identity__name > strong { min-width: 0; max-width: 100%; word-break: break-word; }
+.community-identity__text .community-username { min-width: 0; max-width: 100%; word-break: break-word; }

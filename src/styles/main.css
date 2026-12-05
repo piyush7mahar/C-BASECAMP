@@ -524,30 +524,12 @@ section h2 { font-size: 1.75rem; margin-bottom: 24px; color: var(--text); }
 .not-found h2 { font-size: 1.75rem; margin-bottom: 16px; color: var(--text); }
 .not-found p { color: var(--text-muted); margin-bottom: 32px; font-size: 1.1rem; }
 .search-box { display: flex; gap: 10px; max-width: 500px; margin: 0 auto 32px; }
-.nf-input { flex: 1; padding: 14px 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text); font-size: 1rem; outline: none; }
-.nf-input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-.nf-btn { padding: 14px 28px; background: var(--accent); color: #000; border: none; border-radius: var(--radius-lg); font-weight: 700; cursor: pointer; }
-.nf-btn:hover { background: var(--accent-hover); }
 .quick-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 32px; }
 .quick-link {
   padding: 8px 16px; border: 1px solid var(--border); background: var(--surface);
   color: var(--text); border-radius: 20px; font-size: 0.9rem;
 }
 .quick-link:hover { border-color: var(--accent); color: var(--accent); }
-
-/* ===== Footer ===== */
-.site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 40px 16px; margin-top: auto; }
-.footer-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 40px; }
-.footer-brand h3 { font-size: 1.5rem; margin-bottom: 10px; color: var(--text); }
-.footer-brand h3 .logo-accent { color: var(--accent); }
-.footer-tagline { color: var(--text-muted); font-size: 0.9rem; max-width: 260px; line-height: 1.6; }
-.footer-links { display: flex; gap: 30px; }
-.footer-link-group h3 { font-size: 1rem; margin-bottom: 16px; color: var(--text); }
-.footer-link-group ul { list-style: none; }
-.footer-link-group li { margin-bottom: 10px; }
-.footer-link-group a { color: var(--text-muted); font-size: 0.9rem; }
-.footer-link-group a:hover { color: var(--accent); }
-.footer-copy { color: var(--text-muted); font-size: 0.85rem; }
 
 /* ===== Mobile ===== */
 @media (max-width: 768px) {
@@ -561,8 +543,6 @@ section h2 { font-size: 1.75rem; margin-bottom: 24px; color: var(--text); }
   .hero-search { flex-direction: column; }
   .results-container { grid-template-columns: 1fr; }
   .filters { position: static; }
-  .footer-container { grid-template-columns: 1fr; gap: 24px; }
-  .footer-links { flex-direction: column; gap: 20px; }
   .topic-header h1 { font-size: 1.75rem; }
   .index-header h1 { font-size: 1.75rem; }
 }
@@ -1653,15 +1633,16 @@ code.inline-code {
   border-color: var(--text-muted);
 }
 
-/* Incorrect/Correct Pattern */
+/* Incorrect/Correct Pattern: code scrolls within its card, including tablets. */
 .incorrect-correct {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin: 20px 0;
 }
 
 .incorrect-correct-item {
+  min-inline-size: 0;
   padding: 16px;
   border-radius: var(--radius);
 }
@@ -2167,8 +2148,8 @@ code.inline-code {
 
 .lesson-sidebar {
   position: sticky;
-  top: calc(var(--header-height, 64px) + 28px);
-  max-height: calc(100vh - var(--header-height, 64px) - 56px);
+  top: calc(var(--basecamp-header-box-height, var(--header-height, 64px)) + 28px);
+  max-height: calc(100vh - var(--basecamp-header-box-height, var(--header-height, 64px)) - 56px);
   overflow-y: auto;
   padding: 18px 8px 18px 20px;
   border-left: 1px solid var(--border);
@@ -2251,7 +2232,7 @@ code.inline-code {
 }
 
 .lesson-page .lesson-section {
-  scroll-margin-top: calc(var(--header-height, 64px) + 28px);
+  scroll-margin-top: calc(var(--basecamp-header-box-height, var(--header-height, 64px)) + 28px);
 }
 
 @media (max-width: 1024px) {
@@ -2561,3 +2542,16 @@ code.inline-code {
 }
 
 .community-route-loading { margin: 0 auto; max-width: 68rem; padding: 2rem 1rem; color: #f0e5fe; }
+
+/* A–Z metadata takes a second line on tight rows rather than squeezing
+   a C identifier against an intrinsically wide type/category label. */
+.index-page .index-group {
+  scroll-margin-block-start: calc(var(--basecamp-header-box-height, var(--header-height, 64px)) + 1rem);
+}
+.index-page .index-title { min-inline-size: 0; overflow-wrap: anywhere; }
+.index-page .index-meta { min-inline-size: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .index-page .index-link { flex-wrap: wrap; row-gap: .35rem; }
+  .index-page .index-title { flex-basis: 100%; }
+  .index-page .index-letter { inline-size: 44px; block-size: 44px; }
+}

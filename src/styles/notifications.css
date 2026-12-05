@@ -147,3 +147,22 @@
 }
 .notice-inbox__identity .community-identity { gap: 0; }
 .notice-inbox__identity .community-identity > .profile-avatar { margin-inline-end: .58rem; }
+
+.notice-inbox__entry .notice-inbox__actions > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .notice-inbox .notice-inbox__button,
+  .notice-inbox .notice-inbox__link { min-height: 44px; }
+}
+.notice-inbox--compact .notice-inbox__list {
+  max-height: clamp(4rem, calc(100vh - 17rem), 17.5rem);
+  max-height: clamp(4rem, calc(100dvh - 17rem), 17.5rem);
+}
+
+/* The actual sticky header height includes the second mobile search row.
+   Use its remaining visual space rather than assuming a 5rem top bar. */
+.site-header .header-auth__panel.header-auth__notification-panel {
+  max-height: min(31rem, max(0px, calc(var(--basecamp-header-popup-height, calc(100vh - 6.75rem)) - .5rem)));
+}

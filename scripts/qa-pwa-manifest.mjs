@@ -23,6 +23,12 @@ const icon = (file, size) => {
   return png.length;
 };
 let total = 0;
+assert.match(get('public/favicon.svg').toString('utf8'), /<title>C Basecamp Panchachuli<\/title>/);
+for (const size of [16, 32]) {
+  const tabIcon = `/pwa-icons/panchachuli-tab-${size}.png`;
+  assert.ok(index.includes(`rel="icon" type="image/png" sizes="${size}x${size}" href="${tabIcon}"`));
+  total += icon(tabIcon, size);
+}
 for (const [purpose, size] of [['any',192],['any',512],['maskable',512]]) {
   const match = manifest.icons.find((candidate) => candidate.purpose === purpose && candidate.sizes === size + 'x' + size);
   assert.ok(match, 'Missing ' + purpose + ' ' + size);

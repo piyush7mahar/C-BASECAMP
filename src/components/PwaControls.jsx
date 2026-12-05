@@ -222,7 +222,12 @@ export function PwaControls() {
 
   if (!allowed || (!canInstall && !showIOS && !showUpdate && !installNote)) return null;
   return <div className="basecamp-pwa-controls" role="region" aria-label="C Basecamp app">
-    {canInstall && <button type="button" className="basecamp-pwa-button" onClick={() => { void requestInstall(); }}>Install C Basecamp</button>}
+    {canInstall && <button type="button" className="basecamp-pwa-button basecamp-pwa-button--install" onClick={() => { void requestInstall(); }}>
+      <svg viewBox="0 0 16 16" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M2 1h12v2H2zm0 2h2v10H2zm10 0h2v10h-2zM2 13h12v2H2zM7 4h2v4h2v2H9v1H7v-1H5V8h2z" />
+      </svg>
+      <span>Install C Basecamp</span>
+    </button>}
     {installNote && <p role="status">{installNote}</p>}
     {showIOS && <section className="basecamp-pwa-note" aria-label="Install on iPhone or iPad">
       <div><strong>Add C Basecamp to your Home Screen</strong>

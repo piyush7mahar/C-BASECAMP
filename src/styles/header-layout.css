@@ -1,22 +1,32 @@
-/* Header regions are sized independently of the current auth state. */
+/* Header art extends into the top safe area. Its controls do not. */
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 .site-header .header-container {
   --header-account-width: 7rem;
   --header-region-gap: clamp(.75rem, 2.15vw, 2rem);
+  --header-gutter: clamp(.75rem, 2.2vw, 1.5rem);
+  --header-start-pad: calc(var(--header-gutter) + env(safe-area-inset-left, 0px));
+  --header-end-pad: calc(var(--header-gutter) + env(safe-area-inset-right, 0px));
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) minmax(12rem, 32.5rem) minmax(max-content, 1fr);
   gap: 0 var(--header-region-gap);
-  justify-content: normal;
   align-items: center;
+  justify-content: normal;
+  padding-left: var(--header-start-pad);
+  padding-right: var(--header-end-pad);
 }
 
 .site-header .basecamp-logo { justify-self: start; }
-.site-header .header-container .search-wrapper { max-width: none; min-width: 0; margin: 0; }
+.site-header .header-container .search-wrapper { max-width: none; min-width: 0; margin: 0; position: relative; }
 .site-header .header-actions {
   display: grid;
   grid-template-columns: auto var(--header-account-width);
   align-items: center;
   column-gap: clamp(.375rem, 1vw, .875rem);
   justify-self: end;
+  min-width: 0;
 }
 .site-header .header-nav {
   display: grid;
@@ -25,6 +35,15 @@
   white-space: nowrap;
 }
 .site-header .header-auth { min-width: 0; }
+.site-header .header-compact-toggle { display: none; }
+.app .site-header .creator-signature {
+  top: calc(1px + env(safe-area-inset-top, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+}
+/* This offset is measured by Header after mount and follows wrapping/notches. */
+.app #learning-path {
+  scroll-margin-top: calc(var(--basecamp-header-box-height, var(--header-height, 64px)) + .8rem);
+}
 
 @media (min-width: 901px) and (max-width: 1150px) {
   .site-header .header-container { --header-region-gap: .75rem; }
@@ -37,27 +56,119 @@
 
 @media (max-width: 900px) {
   .site-header .header-container {
-    --header-region-gap: .75rem;
-    grid-template-columns: max-content minmax(0, 1fr) var(--header-account-width);
+    --header-region-gap: .65rem;
+    --header-account-width: 7.1rem;
+    position: relative;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    min-height: 3.625rem;
+    height: auto;
+    padding-block: .375rem;
   }
-  /* Continue to use the existing small-screen pattern without desktop links. */
-  .site-header .header-nav { display: none; }
-  .site-header .header-actions { grid-template-columns: var(--header-account-width); }
+  .site-header .header-actions { grid-template-columns: minmax(2.75rem, auto) var(--header-account-width); gap: .35rem; }
+  .site-header .header-navigation { min-width: 0; }
+  .site-header .header-container .basecamp-logo { min-height: 44px; justify-content: center; }
+  .site-header .header-compact-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .13rem;
+    padding: .3rem .4rem;
+    border: 1px solid #74618b;
+    border-radius: 5px;
+    background: #251d3a;
+    color: #f2e7ff;
+    font: 690 .74rem/1.1 var(--font-sans);
+    cursor: pointer;
+  }
+  .site-header .header-compact-toggle__icon {
+    width: 7px;
+    height: 7px;
+    border: 2px solid currentColor;
+    border-top: none;
+    border-left: none;
+    transform: translateY(-2px) rotate(45deg);
+    margin-right: .15rem;
+  }
+  .site-header .header-compact-toggle[aria-expanded="true"],
+  .site-header .header-compact-toggle:hover { background: #35274c; }
+  .site-header .header-compact-toggle:focus-visible { outline: 2px solid #e4d3ff; outline-offset: 3px; }
+  .site-header .header-navigation .header-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    right: var(--header-end-pad);
+    inset-block-start: calc(100% + 4px);
+    inset-inline-end: var(--header-end-pad);
+    width: min(14.5rem, calc(100% - var(--header-start-pad) - var(--header-end-pad)));
+    max-height: min(18rem, var(--basecamp-header-popup-height, 58vh));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    z-index: 52;
+    gap: .15rem;
+    padding: .35rem;
+    background: #171a2d;
+    border: 1px solid #776393;
+    border-radius: 5px;
+    box-shadow: 0 .55rem 1rem #080c17bb;
+  }
+  .site-header .header-navigation[data-expanded] .header-nav {
+    display: grid;
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .site-header .header-navigation .header-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .site-header .header-auth > a,
+  .site-header .header-auth > button,
+  .site-header .header-auth__panel > a,
+  .site-header .header-auth__panel > button { min-height: 44px; }
+  /* Creator identity is still present in the full footer; the old 12px tap badge
+     overlapped touch controls on the smallest Header. */
+  .app .site-header .creator-signature { display: none; }
+  .site-header .search-wrapper .search-shortcut,
+  .site-header .search-wrapper .search-anim { display: none; }
+  .site-header .search-wrapper .search-input {
+    min-height: 44px;
+    height: 44px;
+    font-size: 16px;
+    padding-inline-end: .625rem;
+  }
+  .site-header .search-wrapper .search-input::placeholder { opacity: 1; }
+  .site-header .search-wrapper .header-search-btn { width: 44px; height: 44px; left: 1px; }
+  .site-header .basecamp-command .command-option { min-height: 44px; justify-content: center; }
+  .site-header .basecamp-command .clear-recent { min-height: 44px; }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 620px) {
   .site-header .header-container {
-    height: auto;
-    padding-block-end: .625rem;
-    grid-template-columns: minmax(0, 1fr) var(--header-account-width);
-    grid-template-rows: 3.5rem auto;
-    gap: 0 var(--header-region-gap);
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-rows: minmax(2.75rem, auto) minmax(2.75rem, auto);
+    gap: .4rem .45rem;
+    padding-block: .45rem;
   }
   .site-header .header-container .search-wrapper { grid-area: 2 / 1 / 3 / -1; }
   .site-header .header-actions { grid-area: 1 / 2; }
+  .site-header .header-container .basecamp-logo {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    white-space: normal;
+  }
+  .site-header .header-container .basecamp-logo__name { font-size: clamp(.83rem, 3.9vw, 1rem); overflow-wrap: anywhere; }
+  .site-header .header-container .basecamp-logo__tagline { line-height: 1.12; font-size: .54rem; }
 }
 
-/* Keep the learning-path anchor below the two-row sticky header on phones. */
-@media (max-width: 560px) {
-  .app #learning-path { scroll-margin-top: 7.4rem; }
+@media (max-width: 360px) {
+  .site-header .header-container { --header-gutter: .65rem; }
+  .site-header .header-actions { gap: .25rem; }
+  .site-header .header-auth__trigger .header-auth__label { display: none; }
 }

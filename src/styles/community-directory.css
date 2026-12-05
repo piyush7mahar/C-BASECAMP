@@ -234,3 +234,15 @@
   .community-view .community-search-row { flex-direction: column; }
   .community-view .community-search-row .community-button { align-self: flex-start; }
 }
+
+.community-view .community-result > *,
+.community-view .community-profile > *,
+.community-view .community-actions > * { max-width: 100%; }
+.community-view .community-button { white-space: normal; }
+.community-view .community-form input:focus {
+  scroll-margin-top: calc(var(--header-height, 64px) + 1rem);
+  scroll-margin-bottom: 1.25rem;
+}
+@media (max-width: 560px) {
+  .community-view .community-form input:focus { scroll-margin-top: 7.5rem; }
+}

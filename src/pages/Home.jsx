@@ -14,6 +14,32 @@ const roadmapArt = ['fundamentals','flow','functions','arrays','pointers','memor
 const coreArt = { 'ptr-pointer': 'pointer', 'func-malloc': 'heap', 'algo-recursion': 'recursive',
   'arr-array': 'array', 'func-printf': 'terminal', 'error-segfault': 'fault', 'ds-linked-list': 'linked' };
 
+// Sparse foreground alpine blooms are independent of the cropped background SVG.
+const alpineBlooms = [
+  [9, 7, '#d6bbff', 0], [37, 13, '#e7bcd7', 0], [62, 8, '#bfa5ed', 0],
+  [87, 13, '#e0ccff', 1], [20, 16, '#aa90e1', 1], [51, 11, '#efe5f6', 1],
+  [74, 16, '#d1b7f2', 2], [29, 8, '#d9b9ee', 2], [94, 7, '#e7c7da', 2],
+];
+
+function AlpineBlooms() {
+  return (
+    <div className="home-alpine-blooms" aria-hidden="true">
+      {alpineBlooms.map(([left, height, color, density], i) => (
+        <svg key={left} data-density={density} viewBox="0 0 12 15" width="12" height="15"
+          shapeRendering="crispEdges" focusable="false"
+          style={{ '--bloom-x': `${left}%`, '--bloom-y': `${height}px`, '--bloom-phase': `-${i * 1.07}s` }}>
+          <path fill="#20463a" d="M3 14h7v1H3z" />
+          <g className="home-alpine-blooms__stem">
+            <path fill="#568474" d="M5 6h2v8H5zm-3 4h3v2H2zm5 1h3V9h2v3H7z" />
+            <path fill={color} d="M4 1h4v2h3v3H8v2H4V6H1V3h3z" />
+            <path fill="#efdab2" d="M5 3h2v3H5z" />
+          </g>
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 function GroundCompanions() {
   return (
     <div className="ground-companions">
@@ -59,6 +85,7 @@ export default function Home({ searchEngine }) {
     const next = !motionPaused;
     setMotionPaused(next);
     try { window.localStorage.setItem(motionPreferenceKey, String(next)); } catch {}
+    window.dispatchEvent(new CustomEvent('ckb-motion-preference-change', { detail: next }));
   };
   const cardRefs = useRef([]);
 
@@ -260,6 +287,7 @@ export default function Home({ searchEngine }) {
           ))}
         </div>
         <div className="adventure-pixels" aria-hidden="true"><i/><i/><i/><i/></div>
+        <AlpineBlooms />
         <GroundCompanions />
         <div className="adventure-camp">
           <Link className="home-play-entrance home-play-entrance--neel" to="/neel-run" aria-label="Play Neel’s Himalayan Run">

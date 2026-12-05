@@ -164,13 +164,44 @@ try {
     await expect(panel).toBeHidden();
   });
 
+  await section('compact-header', async (page) => {
+    for (const [width, height] of [[320, 568], [390, 844], [600, 360], [768, 1024], [820, 550]]) {
+      await page.setViewportSize({ width, height });
+      await visit(page, '/explore');
+      const menu = page.getByRole('button', { name: /^menu$/i });
+      const nav = page.getByRole('navigation', { name: /main navigation/i });
+      const search = searchInput(page);
+      await expect(menu).toBeVisible();
+      await expect(nav).toBeHidden();
+      await expect(search).toBeVisible();
+      assert((await search.boundingBox()).height >= 44);
+      assert((await menu.boundingBox()).height >= 44);
+      await menu.click();
+      await expect(nav).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      for (const name of [/^learn$/i, /^reference$/i, /^programs$/i, /^a–z$/i]) {
+        await expect(nav.getByRole('link', { name })).toBeVisible();
+      }
+      await page.keyboard.press('Escape');
+      await expect(nav).toBeHidden();
+      await expect(menu).toBeFocused();
+      await search.fill('pointer');
+      await expect(searchPanel(page)).toBeVisible();
+      await search.press('Enter');
+      await expect.poll(() => new URL(page.url()).search).toBe('?q=pointer');
+      await expect(search).toHaveCount(1);
+      await expect(page.locator('main form[role="search"]')).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+  });
+
   await section('search', async (page) => {
     await visit(page, '/search');
     await expect(page.getByRole('heading', { name: /browse all topics/i })).toBeVisible();
     await expect(resultCards(page)).toHaveCount(index.length);
     await expect(resultCards(page).first()).toHaveAttribute('href', /\/[^ ]+/);
-    await page.locator('.search-input-large').fill('pointer');
-    await page.locator('.search-input-large').press('Enter');
+    await searchInput(page).fill('pointer');
+    await searchInput(page).press('Enter');
     const results = search.search('pointer', { limit: 50 }).results;
     await expect(resultCards(page)).toHaveCount(results.length);
 
@@ -192,8 +223,8 @@ try {
 
     const impossible = '##invalid_squashzzq_777==';
     assert.equal(search.search(impossible).results.length, 0, 'The no-match query no longer guarantees zero');
-    await page.locator('.search-input-large').fill(impossible);
-    await page.locator('.search-input-large').press('Enter');
+    await searchInput(page).fill(impossible);
+    await searchInput(page).press('Enter');
     await expect(page.locator('.no-results')).toBeVisible();
     await expect(resultCards(page)).toHaveCount(0);
   });

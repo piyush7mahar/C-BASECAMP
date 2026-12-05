@@ -3,6 +3,7 @@ import { getCategoryUrl } from '../data/exploreCategories.js';
 import { getLesson } from '../data/lessons';
 import LessonLayout from '../components/lesson/LessonLayout';
 import { LessonSection } from '../components/lesson';
+import '../styles/lesson-responsive.css';
 
 /**
  * Renders a lesson section from the lesson data

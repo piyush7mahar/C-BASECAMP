@@ -10,6 +10,7 @@
   width: min(100%, 48rem);
   min-width: 0;
   margin: 0 auto;
+  padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 4vw, 2rem);
   padding: clamp(1.5rem, 6svh, 4rem) clamp(1rem, 4vw, 2rem);
   position: relative;
   z-index: 1;
@@ -283,3 +284,21 @@
 .auth-page .auth-result-actions, .auth-page .auth-resend { display: grid; gap: .65rem; min-width: 0; }
 .auth-page .auth-field-control > input { font-size: max(16px, 1em); scroll-margin-block: 5rem 2rem; }
 .auth-page .auth-field-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Keep the document scrollable when the mobile keyboard consumes the viewport.
+   The single auth card owns no internal scroll, and long text can wrap. */
+.auth-page { overflow-wrap: anywhere; }
+.auth-page .auth-panel,
+.auth-page .auth-intro,
+.auth-page .auth-form > * { min-width: 0; }
+.auth-page .auth-field-control > input:focus {
+  scroll-margin-top: calc(var(--header-height, 64px) + 1rem);
+  scroll-margin-bottom: 1.25rem;
+}
+@media (max-width: 560px) {
+  .auth-page .auth-field-control > input:focus { scroll-margin-top: 7.5rem; }
+}
+@media (max-width: 359px) {
+  .auth-page .auth-panel { padding-inline: .9rem; }
+  .auth-page .auth-button--compact { min-width: min(8rem, 100%); }
+}

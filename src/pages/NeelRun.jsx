@@ -64,6 +64,12 @@ export default function NeelRun() {
   const bird = useRef(null);
   const size = useRef(EMPTY_SIZE);
 
+  useEffect(() => {
+    const main = stage.current?.closest('.valley-content-page');
+    main?.classList.add('basecamp-neel-route');
+    return () => main?.classList.remove('basecamp-neel-route');
+  }, []);
+
   const changeMode = useCallback((next) => {
     modeRef.current = next;
     setMode(next);

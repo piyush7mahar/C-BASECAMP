@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { rankAndGroup } from '../utils/search';
 import SearchHighlight from '../components/SearchHighlight';
 import ResultSignal from '../components/ResultSignal';
@@ -9,8 +9,6 @@ import '../styles/search-filter-scroll.css';
 
 export default function SearchResults({ searchEngine }) {
   const location = useLocation();
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
   const [results, setResults] = useState([]);
   const [suggestion, setSuggestion] = useState(null);
@@ -73,7 +71,6 @@ export default function SearchResults({ searchEngine }) {
     const params = new URLSearchParams(location.search);
     const category = params.get('category');
     const q = category && getCategoryTopics(searchEngine.index, category).length ? '' : params.get('q') || '';
-    setQuery(q);
     setActiveQuery(q);
     setTypeFilter('All');
     setCategoryFilter('All');
@@ -92,17 +89,6 @@ export default function SearchResults({ searchEngine }) {
   const categories = [...new Set(searchEngine.index.map((i) => i.category))].sort();
   const difficulties = ['All', 'beginner', 'intermediate', 'advanced'];
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const q = query.trim();
-    if (!q) {
-      navigate('/search');
-      setResults(searchEngine.index);
-      return;
-    }
-    navigate(`/search?q=${encodeURIComponent(q)}`);
-  };
-
   const filteredResults = visibleResults.filter((item) => {
     if (typeFilter !== 'All' && item.type !== typeFilter) return false;
     if (!categoryBrowse && categoryFilter !== 'All' && item.category !== categoryFilter) return false;
@@ -113,31 +99,19 @@ export default function SearchResults({ searchEngine }) {
 
   return (
     <div className="page search-results-page">
-      <div className="search-header">
-        <form onSubmit={handleSearch} className="search-form" role="search" aria-label="Search all topics">
-          <label className="visually-hidden" htmlFor="search-results-input">Search all C topics</label>
-          <input
-            id="search-results-input"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search anything in C..."
-            className="search-input-large"
-            autoFocus={!categoryBrowse}
-          />
-          <button type="submit" className="search-submit-btn">Search</button>
-        </form>
-        {visibleQuery && (
+      {visibleQuery && (
+        <header className="search-header search-header--summary">
+          <h1>Search results</h1>
           <div className="search-meta">
-            <span>{filteredResults.length} result{filteredResults.length === 1 ? '' : 's'} for <em>"{activeQuery}"</em></span>
+            <span role="status">{filteredResults.length} result{filteredResults.length === 1 ? '' : 's'} for <em>"{activeQuery}"</em></span>
             {suggestion && (
               <span className="typo-hint">Did you mean <strong>{suggestion}</strong>?{' '}
                 <Link className="search-recovery-link" to={`/search?q=${encodeURIComponent(suggestion)}`}>Search "{suggestion}"</Link>
               </span>
             )}
           </div>
-        )}
-      </div>
+        </header>
+      )}
 
       {visibleQuery && results.length === 0 ? (
         <div className="no-results">
@@ -239,7 +213,7 @@ export default function SearchResults({ searchEngine }) {
               <div className="browse-results-heading">
                 <div>
                   <span className="browse-results-kicker">{SITE_NAME.toUpperCase()}</span>
-                  <h2>{categoryBrowse ? browseCategory : 'Browse all topics'}</h2>
+                  <h1>{categoryBrowse ? browseCategory : 'Browse all topics'}</h1>
                   {categoryBrowse && <Link to="/explore">Back to Explore</Link>}
                 </div>
                 <span>{filteredResults.length} {filteredResults.length === 1 ? 'topic' : 'topics'}</span>

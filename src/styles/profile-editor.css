@@ -85,3 +85,17 @@
   gap: .25rem .55rem;
 }
 .auth-page .profile-identity__name-row .profile-owner-badge { margin-block-start: 0; }
+
+.auth-page .profile-identity,
+.auth-page .profile-identity__name-row > * { max-width: 100%; }
+.auth-page .profile-identity__name-row .auth-profile-name { min-width: 0; }
+.auth-page .profile-avatar-preview > :first-child { min-width: 0; }
+@media (max-width: 760px), (pointer: coarse) {
+  .auth-page .profile-swatches { grid-template-columns: repeat(auto-fit, 2.75rem); }
+  .auth-page .profile-swatch { width: 2.75rem; height: 2.75rem; }
+}
+@media (max-width: 359px) {
+  .auth-page .profile-edit-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .auth-page .profile-edit-actions .profile-save-control,
+  .auth-page .profile-edit-actions .auth-button { width: 100%; margin-right: 0; }
+}

@@ -89,3 +89,46 @@
   .adventure-home .home-play-entrance--computer .home-play-label { max-width: 98px; }
   .adventure-home .home-play-entrance--neel .home-play-label { max-width: 62px; }
 }
+
+/* Foreground motifs never change headline/CTA geometry or accept pointer input. */
+.adventure-home .home-alpine-blooms {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.25rem;
+  z-index: 2;
+  overflow: clip;
+  pointer-events: none;
+}
+.home-alpine-blooms svg {
+  position: absolute;
+  inset-inline-start: var(--bloom-x);
+  inset-block-end: var(--bloom-y);
+}
+.home-alpine-blooms__stem {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .adventure-home:not([data-motion-paused]) .home-alpine-blooms__stem {
+    animation: home-alpine-bend 9s var(--bloom-phase) steps(1, end) infinite;
+  }
+}
+@keyframes home-alpine-bend {
+  0%, 49%, 83%, 100% { transform: translateX(0) skewX(0); }
+  50%, 60% { transform: translateX(1px) skewX(-4deg); }
+  61%, 69% { transform: translateX(2px) skewX(-7deg); }
+  70%, 82% { transform: translateX(1px) skewX(-4deg); }
+}
+@media (max-width: 1024px) {
+  .home-alpine-blooms [data-density="2"] { display: none; }
+}
+@media (max-width: 540px) {
+  .home-alpine-blooms [data-density="1"] { display: none; }
+  .adventure-home .basecamp-snow > i:nth-child(n+25) { display: none; }
+  .adventure-home .hero-pro .adventure-camp .adventure-motion { min-inline-size: 44px; }
+}
+/* A dedicated vertical slot prevents three controls competing across 320px. */
+@media (max-width: 380px) {
+  .adventure-home .hero-pro .adventure-camp { flex-direction: column-reverse; align-items: flex-end; }
+  .adventure-home .hero.hero-pro .hero-inner { padding-block-end: max(144px, 16svh); }
+}
