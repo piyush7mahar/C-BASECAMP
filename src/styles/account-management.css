@@ -1,0 +1,17 @@
+.account-tool {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  margin-top: 1rem;
+  padding: .85rem 0;
+  border-top: 2px solid rgba(174, 151, 227, .32);
+}
+.account-tool > * { min-width: 0; }
+.account-tool h2, .account-tool p { margin: 0; }
+.account-tool h2 { font-size: 1rem; }
+.account-tool .auth-form { margin: 0; }
+.account-tool .auth-button { justify-self: start; min-height: 44px; max-width: 100%; white-space: normal; }
+.account-tool .auth-field input { min-width: 0; width: 100%; min-height: 44px; font-size: max(16px, 1em); }
+.account-tool__identity { overflow-wrap: anywhere; }
+.account-tool--danger { border-color: #ab677e; }
+.account-tool__delete { background: #482339; color: #fff1f6; border-color: #eb94ac; }

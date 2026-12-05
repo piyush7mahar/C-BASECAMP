@@ -14,7 +14,13 @@ const safeMessages = {
   username_reserved: 'That username is reserved. Try another.',
   owner_binding_required: 'Your owner username needs to be assigned once using your existing Auth UID. See COMMUNITY-SETUP.md.',
   username_taken: 'That username is already taken. Try another.',
-  username_already_claimed: 'Your username has already been set and cannot be changed.',
+  username_already_claimed: 'Your username has already been set. To change it, go to Account.',
+  username_change_cooldown: 'You can change your username once every 7 days.',
+  username_changed_elsewhere: 'Your username changed in another tab. Refresh Account before trying again.',
+  owner_account_protected: 'This action is not available for the C Basecamp owner.',
+  delete_confirmation_required: 'Type DELETE to confirm.',
+  delete_fresh_login_required: 'Your five-minute verification window ended. Sign in again to continue.',
+  delete_storage_owned: 'This account owns uploaded files. Contact C Basecamp before deleting it.',
   invalid_username: 'Use 3–24 letters, numbers, or underscores. Start and end with a letter or number.',
   conversation_unavailable: 'This conversation is unavailable or cannot receive messages.',
   user_unavailable: 'That learner is unavailable.',
@@ -72,10 +78,11 @@ export function useMyUsername() {
   const uid = status === 'ready' ? user?.id : undefined;
   const [value, setValue] = useState(null);
   const [revision, setRevision] = useState(0);
-  const refresh = useCallback(() => {
-    setValue(null);
+  const refresh = useCallback((savedUsername) => {
+    const confirmed = normalizeUsername(savedUsername);
+    setValue(confirmed && uid ? { uid, username: confirmed, error: '' } : null);
     setRevision((v) => v + 1);
-  }, []);
+  }, [uid]);
   useEffect(() => {
     if (!uid) {
       setValue(null);

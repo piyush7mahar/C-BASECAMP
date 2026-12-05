@@ -1,0 +1,134 @@
+/* Header layout owns the anchor, popup sizing, viewport bounds, and focus
+   reset. The same NotificationInbox renderers and RPCs serve its full page. */
+.global-notifications .global-notifications__trigger {
+  position: relative;
+}
+.global-notifications__heart { flex: none; }
+.global-notifications__count,
+.global-notifications__summary {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.125rem;
+  min-block-size: 1rem;
+  padding: 0 .18rem;
+  border: 1px solid #171229;
+  border-radius: 0;
+  background: #d9c4ff;
+  color: #241739;
+  font: 800 .69rem/1 var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.global-notifications__count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  pointer-events: none;
+}
+.global-notifications__panel {
+  padding: .75rem;
+  white-space: normal;
+  color-scheme: dark;
+}
+.global-notifications__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-width: 0;
+  padding: 0 0 .55rem;
+  margin: 0 0 .65rem;
+  border-bottom: 1px solid #776398;
+}
+.global-notifications__heading h2 {
+  margin: 0;
+  color: #f1e8ff;
+  font: 800 1rem/1.25 var(--font-mono, monospace);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.global-notifications__panel .notice-inbox__list {
+  gap: .3rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.global-notifications__panel .notice-inbox__entry {
+  padding: .45rem .5rem;
+  background: #191e33;
+  border: 1px solid #655182;
+  border-radius: 0;
+}
+.global-notifications__panel .notice-inbox__entry[data-unread] {
+  background: #211c36;
+  border-inline-start: 3px solid #c5a4fa;
+  padding-inline-start: calc(.5rem - 2px);
+}
+.global-notifications__panel .notice-inbox__preview p {
+  margin: 0;
+  padding: 0;
+  max-inline-size: none;
+  overflow-wrap: anywhere;
+}
+.global-notifications__panel .notice-inbox__preview-event {
+  color: #f0e5ff;
+  font: 800 .77rem/1.28 var(--font-mono, monospace);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.global-notifications__panel .notice-inbox__preview-actor {
+  color: #d7c5f4;
+  font-size: .875rem;
+}
+.global-notifications__panel .notice-inbox__actions { margin-top: .25rem; }
+.global-notifications__panel :is(.notice-inbox__button, .notice-inbox__link),
+.global-notifications__panel .global-notifications__all {
+  min-height: 44px;
+  padding: .3rem .5rem;
+  border: 1px solid #9f85bf;
+  border-radius: 0;
+  background: #211934;
+  box-shadow: 2px 2px 0 #0c0b1c;
+  color: #f0e2ff;
+  font: 750 .76rem/1.2 var(--font-mono, monospace);
+  text-transform: uppercase;
+}
+.global-notifications__panel .notice-inbox__button--primary {
+  background: #c2a8ee;
+  color: #1e1433;
+  border-color: #eedfff;
+}
+.global-notifications__panel .global-notifications__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  width: 100%;
+  margin-top: .6rem;
+  text-decoration: none;
+}
+.global-notifications__panel :is(.notice-inbox__button, .notice-inbox__link, .global-notifications__all):hover:not(:disabled) {
+  background: #3e2d61;
+  color: #fff;
+}
+.global-notifications__panel :is(.notice-inbox__button, .notice-inbox__link, .global-notifications__all):focus-visible {
+  outline: 2px solid #e5d3ff;
+  outline-offset: 2px;
+}
+.notice-inbox__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .global-notifications__trigger[data-unread-arrival] .global-notifications__heart {
+    animation: global-heart-arrival 325ms steps(1, end) 1;
+  }
+}
+@keyframes global-heart-arrival {
+  25% { transform: translateY(-2px); }
+  60% { transform: translateY(0); }
+}

@@ -221,14 +221,14 @@
 #learning-path { scroll-margin-top: calc(var(--header-height, 64px) + 20px); }
 .basecamp-skip {
   position: fixed;
-  inset-block-start: .65rem;
-  inset-inline-start: .65rem;
+  inset-block-start: calc(.65rem + env(safe-area-inset-top, 0px));
+  inset-inline-start: calc(.65rem + env(safe-area-inset-left, 0px));
   z-index: 300;
   padding: .5rem .85rem;
   border: 2px solid #e9d9ff;
   border-radius: .3rem;
   color: #fff;
   background: #171d33;
-  transform: translateY(calc(-100% - 1.5rem));
+  clip-path: inset(50%);
 }
-.basecamp-skip:focus-visible { transform: none; outline: 2px solid #090f21; outline-offset: 2px; }
+.basecamp-skip:focus-visible { clip-path: none; outline: 2px solid #090f21; outline-offset: 2px; }

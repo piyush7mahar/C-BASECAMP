@@ -43,3 +43,37 @@
   .search-results-page .search-filter-scroll::-webkit-scrollbar-thumb { background: #7d6d9d; border-radius: 4px; }
   .search-results-page .search-filter-scroll::-webkit-scrollbar-thumb:hover { background: #9d8bbf; }
 }
+
+/* A selected chip is distinguishable without its color. */
+.search-results-page .filter-btn[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+.search-results-page .filter-btn:focus-visible {
+  outline: 2px solid #e1d5ff;
+  outline-offset: 1px;
+}
+.search-results-page .filter-btn:disabled { cursor: not-allowed; opacity: .55; }
+.search-results-page .search-active-filters {
+  display: grid;
+  gap: .45rem;
+  margin-block: .5rem 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.search-results-page .search-active-filters__label,
+.search-results-page .search-active-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .65rem;
+}
+.search-results-page .search-active-filters__label { color: var(--text-muted); font-size: .9rem; }
+.search-results-page .search-active-filters__actions > * { max-width: 100%; }
+@media (max-width: 900px) {
+  .search-results-page .search-active-filters__actions > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

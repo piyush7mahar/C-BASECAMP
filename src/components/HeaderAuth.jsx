@@ -1,83 +1,54 @@
-import { COMMUNITY_PRIVACY_PATH } from '../data/legalPages.js';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider.jsx';
-import ProfileAvatar from './ProfileAvatar.jsx';
+import { COMMUNITY_PRIVACY_PATH } from '../data/legalPages.js';
+import { communityRpc, normalizeUsername } from '../utils/community.js';
 import { ChaukhambaArt } from './ProfileOwnerBadge.jsx';
 import { useProfileMotionPaused } from './ProfileMotion.jsx';
-import { NotificationInbox, compactUnread, unreadDescription, useUnreadNotificationCount } from './NotificationCenter.jsx';
+import GlobalNotifications from './GlobalNotifications.jsx';
+import { accountIdentityLabel, accountLetter, needsAccountUsername } from './headerAccountIdentity.js';
+import useGlobalPopover from './useGlobalPopover.js';
 import './header-auth.css';
 
-function AccountControl({ user, profile, signOut }) {
+function AccountControls({ user, profile, profileStatus, signOut }) {
   const isOwner = profile?.role === 'owner';
   const motionPaused = useProfileMotionPaused();
-  const ownerTooltipId = useId();
-  const ownerDescriptionId = useId();
-  const unreadDescriptionId = useId();
-  const notificationTitleId = useId();
-  const [dismissedOwnerTooltip, setDismissedOwnerTooltip] = useState(false);
-  const [mode, setMode] = useState('');
+  const panelId = useId();
+  const identityId = useId();
+  const [username, setUsername] = useState('');
+  const [selection, setSelection] = useState(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const wrapperRef = useRef(null);
-  const buttonRef = useRef(null);
-  const notificationEntry = useRef(null);
-  const notificationHeading = useRef(null);
-  const lastMode = useRef('');
+  const wrapper = useRef(null);
   const signingOut = useRef(false);
-  const alive = useRef(false);
-  const count = useUnreadNotificationCount();
+  const mounted = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const open = Boolean(mode);
-  const described = [
-    isOwner ? ownerDescriptionId : '',
-    isOwner ? ownerTooltipId : '',
-    count > 0 ? unreadDescriptionId : '',
-  ].filter(Boolean).join(' ') || undefined;
+  const mode = selection?.key === location.key ? selection.mode : '';
+  const accountOpen = mode === 'account';
 
   useEffect(() => {
-    alive.current = true;
-    return () => { alive.current = false; };
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
   useEffect(() => {
-    setMode('');
-    setFailed(false);
-  }, [location.key]);
-  useEffect(() => {
-    if (mode === 'notifications') notificationHeading.current?.focus();
-    if (mode === 'account' && lastMode.current === 'notifications') notificationEntry.current?.focus();
-    lastMode.current = mode;
-  }, [mode]);
-  useEffect(() => {
-    if (!open) return undefined;
-    const dismissOutside = (event) => {
-      if (!wrapperRef.current?.contains(event.target)) setMode('');
-    };
-    const dismissEscape = (event) => {
-      if (event.key !== 'Escape' || !wrapperRef.current?.contains(event.target)) return;
-      event.preventDefault();
-      setMode('');
-      buttonRef.current?.focus();
-    };
-    document.addEventListener('pointerdown', dismissOutside, true);
-    document.addEventListener('focusin', dismissOutside, true);
-    document.addEventListener('keydown', dismissEscape);
-    return () => {
-      document.removeEventListener('pointerdown', dismissOutside, true);
-      document.removeEventListener('focusin', dismissOutside, true);
-      document.removeEventListener('keydown', dismissEscape);
-    };
-  }, [open]);
+    if (profileStatus === 'loading' || (!isOwner && !needsAccountUsername(profile))) return undefined;
+    let active = true;
+    communityRpc('community_my_username').then((value) => {
+      if (active) setUsername(normalizeUsername(value));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [isOwner, profile, profileStatus]);
 
-  useEffect(() => {
-    if (!isOwner) return undefined;
-    const dismissOwnerTooltip = (event) => {
-      if (event.key === 'Escape') setDismissedOwnerTooltip(true);
-    };
-    document.addEventListener('keydown', dismissOwnerTooltip);
-    return () => document.removeEventListener('keydown', dismissOwnerTooltip);
-  }, [isOwner]);
+  const close = useCallback(() => setSelection(null), []);
+  useLayoutEffect(close, [location.key, close]);
+  useGlobalPopover(mode, wrapper, close);
+  const toggle = (value) => {
+    setFailed(false);
+    setSelection((previous) => previous?.mode === value && previous.key === location.key
+      ? null
+      : { mode: value, key: location.key });
+  };
 
   const logOut = async () => {
     if (signingOut.current) return;
@@ -86,76 +57,57 @@ function AccountControl({ user, profile, signOut }) {
     setFailed(false);
     try {
       const result = await signOut();
-      if (result?.error) { if (alive.current) setFailed(true); return; }
-      if (alive.current) setMode('');
+      if (result?.error) { if (mounted.current) setFailed(true); return; }
+      if (mounted.current) close();
       navigate('/', { replace: true });
     } catch {
-      if (alive.current) setFailed(true);
+      if (mounted.current) setFailed(true);
     } finally {
       signingOut.current = false;
-      if (alive.current) setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   };
 
   return (
-    <div className="header-auth header-auth--signed-in" ref={wrapperRef}
-      data-owner-tooltip-dismissed={dismissedOwnerTooltip ? '' : undefined}
+    <div className="header-auth header-auth--signed-in" ref={wrapper}
       data-profile-motion-paused={motionPaused ? '' : undefined}>
-      <button ref={buttonRef} type="button" className="header-auth__trigger"
-        aria-label="Account" aria-expanded={open} aria-controls={open ? 'header-account-panel' : undefined}
-        aria-describedby={described}
-        onFocus={() => setDismissedOwnerTooltip(false)}
-        onMouseEnter={() => setDismissedOwnerTooltip(false)}
-        onClick={(event) => {
-          setFailed(false);
-          if (event.target.closest?.('.header-auth__notice-shortcut')) {
-            setMode((current) => current === 'notifications' ? '' : 'notifications');
-          } else {
-            setMode((current) => current ? '' : 'account');
-          }
-        }}>
-        {isOwner && <span className="header-auth__owner-badge" aria-hidden="true"><ChaukhambaArt compact /></span>}
-        <ProfileAvatar compact profile={profile} user={user} />
-        <span className="header-auth__label">Account</span>
-        {count > 0 && <span className="header-auth__notice-shortcut" aria-hidden="true">{compactUnread(count)}</span>}
-      </button>
-      {count > 0 && <span id={unreadDescriptionId} hidden>{unreadDescription(count)}</span>}
-      {isOwner && <>
-        <span id={ownerDescriptionId} hidden>C Basecamp Owner, Chaukhamba badge.</span>
-        <span className="header-auth__owner-tooltip" id={ownerTooltipId} role="tooltip">Creator of C Basecamp</span>
-      </>}
-      {mode === 'account' && (
-        <div id="header-account-panel" className="header-auth__panel" aria-label="Account actions">
-          <Link to="/account" onClick={() => setMode('')}>My Profile</Link>
-          <Link to="/account?edit=1" onClick={() => setMode('')}>Edit Profile</Link>
-          <Link to="/community" onClick={() => setMode('')}>Find Learners</Link>
-          <Link to="/messages" onClick={() => setMode('')}>Messages</Link>
-          <button ref={notificationEntry} type="button" onClick={() => setMode('notifications')}
-            aria-label={count > 0 ? 'Notifications, ' + unreadDescription(count) : 'Notifications'}>
-            Notifications{count > 0 && <span className="header-auth__notification-count" aria-hidden="true">{compactUnread(count)}</span>}
-          </button>
-          <Link to={COMMUNITY_PRIVACY_PATH} onClick={() => setMode('')}>Privacy</Link>
-          <button type="button" onClick={logOut} disabled={busy}>{busy ? 'Logging out…' : 'Log out'}</button>
-          {failed && <p role="alert">Couldn’t log out. Try again.</p>}
-        </div>
+      {isOwner && (
+        <span className="header-auth__owner-badge" role="img" aria-label="C Basecamp Owner, Chaukhamba badge"
+          title="Creator of C Basecamp"><ChaukhambaArt compact /></span>
       )}
-      {mode === 'notifications' && (
-        <section id="header-account-panel" className="header-auth__panel header-auth__notification-panel"
-          aria-labelledby={notificationTitleId}>
-          <div className="header-auth__notification-heading">
-            <h2 ref={notificationHeading} id={notificationTitleId} tabIndex={-1}>Notifications</h2>
-            <button className="notice-inbox__button" type="button" onClick={() => setMode('account')}>Back to Account</button>
-          </div>
-          <NotificationInbox compact />
-          <Link className="header-auth__notice-view-all" to="/notifications" onClick={() => setMode('')}>View all notifications</Link>
-        </section>
-      )}
+      <GlobalNotifications open={mode === 'notifications'} onToggle={() => toggle('notifications')} onClose={close} />
+      <div className="global-control-anchor" data-active={accountOpen ? '' : undefined}>
+        <button type="button" className="global-control-trigger header-auth__trigger"
+          data-global-control="account" aria-label="Account" aria-expanded={accountOpen}
+          aria-controls={accountOpen ? panelId : undefined} onClick={() => toggle('account')}>
+          <span aria-hidden="true">{accountLetter(profile, username, user)}</span>
+        </button>
+        {accountOpen && (
+          <section id={panelId} className="global-control-popover header-auth__panel" aria-labelledby={identityId}>
+            <header className="header-auth__identity">
+              <h2 id={identityId}>{(isOwner && username) || accountIdentityLabel(profile, username, user)}</h2>
+              {isOwner ? (
+                <span className="header-auth__role header-auth__role--owner"><ChaukhambaArt compact />Owner</span>
+              ) : profile?.role === 'learner' ? <span className="header-auth__role">Learner</span> : null}
+            </header>
+            <Link to="/account" onClick={close}>My Profile</Link>
+            <Link to="/account?edit=1" onClick={close}>Edit Profile</Link>
+            <Link to="/community" onClick={close}>Find Learners</Link>
+            <Link to="/messages" onClick={close}>Messages</Link>
+            <Link to="/notifications" onClick={close}>Notifications</Link>
+            <Link to={COMMUNITY_PRIVACY_PATH} onClick={close}>Privacy</Link>
+            <button className="header-auth__logout" type="button" onClick={logOut}
+              disabled={busy}>{busy ? 'Logging out…' : 'Log out'}</button>
+            {failed && <p role="alert">Couldn’t log out. Try again.</p>}
+          </section>
+        )}
+      </div>
     </div>
   );
 }
 
 export default function HeaderAuth() {
-  const { status, user, profile, signOut } = useAuth();
+  const { status, user, profile, profileStatus, signOut } = useAuth();
   if (status === 'loading') return <div className="header-auth header-auth--loading" aria-label="Checking account" aria-busy="true" />;
   if (!user) return (
     <div className="header-auth header-auth--guest" aria-label="Account actions">
@@ -163,5 +115,5 @@ export default function HeaderAuth() {
       <Link to="/signup" className="header-auth__signup">Sign up</Link>
     </div>
   );
-  return <AccountControl key={user.id} user={user} profile={profile} signOut={signOut} />;
+  return <AccountControls key={user.id} user={user} profile={profile} profileStatus={profileStatus} signOut={signOut} />;
 }

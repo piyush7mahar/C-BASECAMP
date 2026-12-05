@@ -23,7 +23,7 @@ for (const path of ['/community', '/messages', '/community/privacy', '/notificat
 }
 assert.match(source('src/components/CommunityIdentity.jsx'), /<ProfileRoleBadge role=\{profile\?\.role\}/);
 assert.doesNotMatch(source('src/components/CommunityIdentity.jsx'), /user_metadata|localStorage|HYUN_DYO|@gmail/);
-assert.match(source('src/components/HeaderAuth.jsx'), /className="header-auth__panel"[\s\S]*to="\/community"[\s\S]*to="\/messages"[\s\S]*to=\{COMMUNITY_PRIVACY_PATH\}/);
+assert.match(source('src/components/HeaderAuth.jsx'), /className="global-control-popover header-auth__panel"[\s\S]*to="\/community"[\s\S]*to="\/messages"[\s\S]*to=\{COMMUNITY_PRIVACY_PATH\}/);
 assert.match(source('src/App.jsx'), /lazy\(\(\) => import\('\.\/pages\/CommunityPages.jsx'\)/);
 assert.match(source('src/utils/community.js'), /throw new Error\(preferred \|\| byCode \|\| COMMUNITY_UNAVAILABLE\)/);
 for (const path of ['src/pages/MessagePages.jsx','src/pages/CommunityPages.jsx']) {

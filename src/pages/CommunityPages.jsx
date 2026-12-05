@@ -104,7 +104,7 @@ function ClaimUsername({ refresh }) {
         </div>
         <p className="community-help" id={`${usernameId}-rules`}>
           Use 3–24 letters, digits or underscores, with no spaces. Start and end with a letter or digit.
-          You can still edit your display name, but your username is permanent.
+          You can change your username later in Account settings.
         </p>
         <p className="community-preview" id={`${usernameId}-preview`} aria-live="polite">
           You’ll appear as <strong>{normalized ? formatUsername(normalized) : '…'}</strong>
@@ -320,7 +320,7 @@ function usePublicProfile(username, enabled, retry) {
     communityRpc('community_profile', { p_username: username }).then((data) => {
       if (stale) return;
       const record = Array.isArray(data) ? data[0] : data;
-      const profile = normalizeUsername(record?.username) === username ? record : null;
+      const profile = normalizeUsername(record?.username) ? record : null;
       setResult({ username, profile, status: profile ? 'ready' : 'missing' });
     }).catch((error) => {
       if (!stale) {
@@ -374,6 +374,10 @@ function PublicProfile({ username }) {
   const showReport = auth.status === 'ready' && auth.user && !identity.loading && !identity.error
     && identity.username && identity.username !== username;
   const target = messageFor(username);
+  const location = useLocation();
+  if (response.status === 'ready' && normalizeUsername(response.profile.username) !== username) {
+    return <Navigate replace to={{ pathname: profilePath(response.profile.username), search: location.search, hash: location.hash }} />;
+  }
   return (
     <CommunityFrame
       title="Learner profile"

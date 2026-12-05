@@ -126,13 +126,8 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .site-header .header-auth > a,
-  .site-header .header-auth > button,
-  .site-header .header-auth__panel > a,
-  .site-header .header-auth__panel > button { min-height: 44px; }
-  /* Creator identity is still present in the full footer; the old 12px tap badge
-     overlapped touch controls on the smallest Header. */
-  .app .site-header .creator-signature { display: none; }
+  /* Guest/learner mobile layouts keep the attribution in the footer. */
+  .app .site-header:not([data-authenticated-owner]) .creator-signature { display: none; }
   .site-header .search-wrapper .search-shortcut,
   .site-header .search-wrapper .search-anim { display: none; }
   .site-header .search-wrapper .search-input {
@@ -151,8 +146,8 @@
   .site-header .header-container {
     grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-rows: minmax(2.75rem, auto) minmax(2.75rem, auto);
-    gap: .4rem .45rem;
-    padding-block: .45rem;
+    gap: .25rem .45rem;
+    padding-block: .25rem;
   }
   .site-header .header-container .search-wrapper { grid-area: 2 / 1 / 3 / -1; }
   .site-header .header-actions { grid-area: 1 / 2; }
@@ -168,7 +163,92 @@
 }
 
 @media (max-width: 360px) {
-  .site-header .header-container { --header-gutter: .65rem; }
+  .site-header .header-container {
+    --header-gutter: .65rem;
+    --header-account-width: 6.45rem;
+  }
+  .site-header .header-container .basecamp-logo__name { font-size: .78rem; }
   .site-header .header-actions { gap: .25rem; }
-  .site-header .header-auth__trigger .header-auth__label { display: none; }
+}
+
+/* Avoid backdrop compositing into the iOS/PWA status area. Keep the same
+   mountain art, with the logo/search still below the single safe-area inset. */
+@media (max-width: 900px) {
+  .app .site-header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #151323;
+  }
+  .app .site-header .header-container { isolation: isolate; }
+}
+
+
+/* Desktop retains its attribution in the corner of the full-width header.
+   On compact owner layouts the very same link moves into a real grid cell. */
+@media (min-width: 901px) {
+  .app .site-header .header-container { position: static; }
+}
+
+@media (max-width: 900px) {
+  .site-header[data-authenticated-owner] .header-container {
+    --owner-credit-width: 4.25rem;
+    grid-template-columns: minmax(0, 1fr)
+      calc(var(--header-account-width) + 3.75rem - var(--owner-credit-width))
+      var(--owner-credit-width);
+    row-gap: .25rem;
+    column-gap: .45rem;
+    padding-top: .25rem;
+    padding-bottom: .25rem;
+  }
+  .site-header[data-authenticated-owner] .header-actions { grid-area: 1 / 2 / 2 / -1; }
+  .site-header[data-authenticated-owner] .header-container .basecamp-logo {
+    grid-area: 1 / 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .site-header[data-authenticated-owner] .basecamp-logo__tagline { max-width: min(25ch, 100%); }
+  .site-header[data-authenticated-owner] .header-container .search-wrapper { grid-area: 2 / 1 / 3 / 3; }
+  .site-header[data-authenticated-owner] .search-wrapper .search-input { padding-left: 46px; }
+  .app .site-header[data-authenticated-owner] .creator-signature {
+    grid-area: 2 / 3;
+    position: relative;
+    top: auto;
+    right: auto;
+    inline-size: 100%;
+    block-size: 44px;
+    font-size: .69rem;
+    letter-spacing: .04em;
+    background: #20233b;
+    border: 1px solid #74618b;
+    border-radius: 4px;
+  }
+  .site-header[data-authenticated-owner] .creator-signature__label { transform: none; }
+}
+
+/* At wider mobile and tablet widths, keep the controls on one row. */
+@media (min-width: 820px) and (max-width: 900px) {
+  .site-header[data-authenticated-owner] .header-container {
+    grid-template-columns: max-content minmax(0, 1fr) max-content var(--owner-credit-width);
+    padding-top: .375rem;
+    padding-bottom: .375rem;
+  }
+  .site-header[data-authenticated-owner] .header-container .search-wrapper { grid-area: 1 / 2; }
+  .site-header[data-authenticated-owner] .header-actions { grid-area: 1 / 3; }
+  .app .site-header[data-authenticated-owner] .creator-signature { grid-area: 1 / 4; }
+}
+
+/* Keep the Owner mark separate from the two 44px pixel controls. All desktop
+   states keep a common track, so sign-in cannot push the Search field over. */
+@media (min-width: 901px) {
+  .site-header .header-container { --header-account-width: 7.5rem; }
+}
+@media (max-width: 900px) {
+  .site-header[data-authenticated] .header-container { --header-account-width: 5.75rem; }
+  .site-header[data-authenticated-owner] .header-container { --header-account-width: 7.5rem; }
+}
+
+/* The top-corner credit occupies 13px on desktop. Keep the new 44px controls
+   beneath it within the existing header track, rather than over its link. */
+@media (min-width: 901px) {
+  .site-header .header-auth--signed-in { margin-block-start: 8px; }
 }

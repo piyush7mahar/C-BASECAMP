@@ -136,15 +136,6 @@
   .notice-inbox__entry[data-unread] { border-inline-start-color: Highlight; }
 }
 
-/* The latest rows scroll inside the mini panel; the back/mark-all/view-all
-   controls remain within reach rather than below all five entries. */
-.notice-inbox--compact .notice-inbox__list {
-  max-height: clamp(7rem, calc(100vh - 17rem), 17.5rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: #8568ad #171926;
-  padding: 2px;
-}
 .notice-inbox__identity .community-identity { gap: 0; }
 .notice-inbox__identity .community-identity > .profile-avatar { margin-inline-end: .58rem; }
 
@@ -155,14 +146,4 @@
 @media (max-width: 760px), (pointer: coarse) {
   .notice-inbox .notice-inbox__button,
   .notice-inbox .notice-inbox__link { min-height: 44px; }
-}
-.notice-inbox--compact .notice-inbox__list {
-  max-height: clamp(4rem, calc(100vh - 17rem), 17.5rem);
-  max-height: clamp(4rem, calc(100dvh - 17rem), 17.5rem);
-}
-
-/* The actual sticky header height includes the second mobile search row.
-   Use its remaining visual space rather than assuming a 5rem top bar. */
-.site-header .header-auth__panel.header-auth__notification-panel {
-  max-height: min(31rem, max(0px, calc(var(--basecamp-header-popup-height, calc(100vh - 6.75rem)) - .5rem)));
 }

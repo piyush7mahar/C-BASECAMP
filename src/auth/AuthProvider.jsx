@@ -175,13 +175,16 @@ export function AuthProvider({ children }) {
     }, 'Could not sign in. Check your connection and try again.');
   };
 
-  const signInWithGoogle = async ({ next } = {}) => withClient(async ({ auth }) => {
+  const signInWithGoogle = async ({ next, selectAccount = false } = {}) => withClient(async ({ auth }) => {
     const pending = { intent: 'oauth', next: safeNextPath(next), at: Date.now() };
     writeSessionMetadata(PENDING_KEY, pending);
     try {
       const result = await auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: buildCallbackUrl(window.location.origin) },
+        options: {
+          redirectTo: buildCallbackUrl(window.location.origin),
+          ...(selectAccount ? { queryParams: { prompt: 'select_account' } } : {}),
+        },
       });
       if (result.error) {
         writeSessionMetadata(PENDING_KEY, null);
@@ -204,6 +207,20 @@ export function AuthProvider({ children }) {
     return authOk();
   });
 
+  const finishDeletedAccount = async (deletedUserId) => {
+    // The server already removed all refresh sessions. Clear this device even
+    // if it went offline after the delete response; don't sign out a new user.
+    if (!deletedUserId || state.current.userId !== deletedUserId) return;
+    storeRecovery(null);
+    writeSessionMetadata(PENDING_KEY, null);
+    callbacks.clear();
+    commitSession(null);
+    try {
+      const client = await loadSupabaseClient();
+      const { data } = await client.auth.getSession();
+      if (data.session?.user.id === deletedUserId) await client.auth.signOut({ scope: 'local' });
+    } catch { /* The deleted account's refresh session is already gone. */ }
+  };
   const requestPasswordReset = async (email) => {
     if (!isAuthConfigured) return authFailure('auth_unavailable');
     if (!canSendAuthEmail) return authFailure('auth_email_unavailable');
@@ -343,7 +360,7 @@ export function AuthProvider({ children }) {
   const recoveryReady = Boolean(user && recovery?.userId === user.id && Date.now() - recovery.at < RECOVERY_MS);
   return <AuthContext.Provider value={{
     configured: isAuthConfigured, status, session, user, recoveryReady, canSendAuthEmail,
-    signUp, signIn, signInWithGoogle, signOut, resendConfirmation, requestPasswordReset, completeCallback,
+    signUp, signIn, signInWithGoogle, signOut, finishDeletedAccount, resendConfirmation, requestPasswordReset, completeCallback,
     updatePassword, refreshProfile, saveProfile, requestEmailChange,
     profile: currentProfile?.data ?? null,
     profileStatus: currentProfile?.status ?? (signedInId ? 'loading' : 'idle'),

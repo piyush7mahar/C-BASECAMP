@@ -1,4 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
+import { createVersionUpdate, isVersionPromptSafe } from '../pwa/versionUpdate.js';
 import { useLocation } from 'react-router-dom';
 import '../styles/pwa-controls.css';
 
@@ -6,14 +8,12 @@ const WORKER_URL = '/service-worker.js';
 const IOS_DISMISSAL = 'basecamp-pwa-ios-guide-dismissed-v1';
 const UPDATE_CHECK_AFTER = 30 * 60 * 1000;
 const VERSION_TIMEOUT = 5000;
-const ACTIVATE_TIMEOUT = 15000;
-// Leave auth flows, private inputs, and forms alone. Updates can be applied
-// from the home page or any public learning route instead.
+// Preserve install-guide placement. The version prompt is independent.
 const QUIET_PATH = /^\/(?:auth|login|log-in|signin|sign-in|signup|sign-up|forgot-password|reset-password|account|community|messages|notifications|privacy|u)(?:\/|$)/i;
 const EMPTY = Object.freeze({
   standalone: false, installed: false, canInstall: false, online: true,
-  ios: false, iosDismissed: false, waiting: false, activating: false,
-  reloadReady: false, updateError: '',
+  ios: false, iosDismissed: false, versionUpdateAvailable: false,
+  versionOffer: null, versionApplying: false, versionUpdateError: '',
 });
 
 const listeners = new Set();
@@ -21,8 +21,7 @@ const observedWorkers = new WeakSet();
 let snapshot = EMPTY;
 let installPrompt = null;
 let registration = null;
-let selectedWorker = null;
-let activationTimer = null;
+let editGeneration = 0;
 let lastCheck = 0;
 let checking = false;
 
@@ -41,34 +40,24 @@ function iosSafari(navigator) {
   return ios && /Version\/\d/.test(agent) && /Safari\//.test(agent)
     && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA|YaBrowser|Yowser|Brave|UCBrowser/i.test(agent);
 }
+const versionUpdate = createVersionUpdate({
+  notify: publish,
+  getWaiting: () => registration?.waiting,
+  getActive: () => registration?.active,
+  getController: () => globalThis.navigator?.serviceWorker?.controller,
+  readVersion: versionOf,
+  reload: () => window.location.reload(),
+});
+
 function syncWaiting() {
-  const next = registration?.waiting;
-  publish({ waiting: Boolean(next && (registration.active || navigator.serviceWorker.controller)) });
-  observe(next);
-}
-
-function completeActivation(worker) {
-  if (selectedWorker !== worker) return;
-  selectedWorker = null;
-  clearTimeout(activationTimer);
-  publish({ activating: false, waiting: false, reloadReady: true, updateError: '' });
-}
-
-function activationError() {
-  selectedWorker = null;
-  clearTimeout(activationTimer);
-  publish({ activating: false, updateError: 'Could not activate the update. Try again when you’re online.' });
-  syncWaiting();
+  observe(registration?.waiting);
+  versionUpdate.sync();
 }
 
 function observe(worker) {
   if (!worker || observedWorkers.has(worker)) return;
   observedWorkers.add(worker);
-  worker.addEventListener('statechange', () => {
-    if (worker.state === 'activated') completeActivation(worker);
-    if (worker === selectedWorker && worker.state === 'redundant') activationError();
-    syncWaiting();
-  });
+  worker.addEventListener('statechange', syncWaiting);
 }
 
 async function recheck() {
@@ -84,6 +73,11 @@ async function recheck() {
 }
 
 function installBrowserListeners() {
+  const noteEdit = (event) => {
+    if (event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) editGeneration++;
+  };
+  document.addEventListener('input', noteEdit, true);
+  document.addEventListener('change', noteEdit, true);
   const standaloneMedia = window.matchMedia?.('(display-mode: standalone)');
   const fullscreenMedia = window.matchMedia?.('(display-mode: fullscreen)');
   const minimalMedia = window.matchMedia?.('(display-mode: minimal-ui)');
@@ -124,8 +118,7 @@ function installBrowserListeners() {
   sw.addEventListener('controllerchange', () => {
     const previous = controller;
     controller = sw.controller;
-    if (selectedWorker && selectedWorker === controller) completeActivation(controller);
-    if (previous && controller && previous !== controller) publish({ reloadReady: true });
+    versionUpdate.onControllerChange(previous, controller);
     syncWaiting();
   });
   async function register() {
@@ -169,44 +162,73 @@ function versionOf(worker) {
   });
 }
 
-async function activateUpdate(stillAllowed) {
-  const worker = registration?.waiting;
-  if (!worker || !snapshot.online || snapshot.activating || !stillAllowed()) { syncWaiting(); return; }
-  publish({ activating: true, updateError: '' });
-  try {
-    const version = await versionOf(worker);
-    // The user could move to a draft/auth flow while the version probe ran.
-    // A worker may also be replaced during that same small window.
-    if (!snapshot.online || !stillAllowed()) { publish({ activating: false }); return; }
-    if (worker !== registration?.waiting) { publish({ activating: false }); syncWaiting(); return; }
-    selectedWorker = worker;
-    activationTimer = setTimeout(activationError, ACTIVATE_TIMEOUT);
-    worker.postMessage({ type: 'PWA_SKIP_WAITING', version });
-  } catch { activationError(); }
-}
-
 function connected() {
   return snapshot.online && navigator.onLine !== false;
 }
 
+const DRAFT_PATH = /^\/(?:playground|messages|account|login|signup|forgot-password|reset-password)(?:\/|$)/i;
+
+function GlobalVersionPrompt({ view, location }) {
+  const heading = useId();
+  const [confirmation, setConfirmation] = useState(null);
+  const guard = useRef(0);
+  useLayoutEffect(() => {
+    guard.current++;
+    return () => { guard.current++; };
+  }, [location.key, view.online]);
+  if (!view.versionUpdateAvailable || !isVersionPromptSafe(location)) return null;
+
+  const confirmed = confirmation?.key === location.key
+    && confirmation?.offer === view.versionOffer
+    && confirmation?.edits === editGeneration
+    && confirmation?.guard === guard.current;
+
+  function updateNow() {
+    if (!connected() || view.versionApplying) return;
+    const hasWork = editGeneration > 0 || DRAFT_PATH.test(location.pathname);
+    const okay = confirmation?.key === location.key
+      && confirmation?.offer === view.versionOffer
+      && confirmation?.edits === editGeneration
+      && confirmation?.guard === guard.current;
+    if (hasWork && !okay) {
+      setConfirmation({ key: location.key, offer: view.versionOffer, edits: editGeneration, guard: guard.current });
+      return;
+    }
+    const startedAt = window.location.href;
+    const edits = editGeneration;
+    const generation = guard.current;
+    setConfirmation(null);
+    void versionUpdate.apply(() => connected() && !document.hidden && window.location.href === startedAt
+      && editGeneration === edits && generation === guard.current);
+  }
+
+  return createPortal(<section className="basecamp-version-prompt" aria-labelledby={heading}>
+    <h2 id={heading}>
+      <svg viewBox="0 0 16 16" width="18" height="18" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M7 1h2v6h2v2H9v2H7V9H5V7h2zM1 10h2v3h10v-3h2v5H1z" />
+      </svg>
+      New C Basecamp version
+    </h2>
+    <p role="status">{view.versionApplying ? 'Applying the update…' : !view.online ? 'Reconnect to apply the update.' : confirmed
+      ? 'Reloading discards unsaved work in this tab. Save it first, or choose Update Now again to continue.'
+      : 'A new version is ready. Updating reloads this tab. Save any drafts first.'}</p>
+    {view.versionUpdateError && <p role="alert">{view.versionUpdateError}</p>}
+    <div className="basecamp-version-actions">
+      <button type="button" onClick={updateNow} disabled={view.versionApplying || !view.online}>Update Now</button>
+      <button type="button" onClick={() => { setConfirmation(null); versionUpdate.later(); }} disabled={view.versionApplying}>Later</button>
+    </div>
+  </section>, document.body);
+}
+
 export function PwaControls() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const view = useSyncExternalStore(subscribe, () => snapshot, () => EMPTY);
   const [installNote, setInstallNote] = useState('');
-  const [confirmation, setConfirmation] = useState('');
   const allowed = !QUIET_PATH.test(pathname);
   const canInstall = allowed && view.online && view.canInstall && !view.installed && !view.standalone;
   const showIOS = allowed && view.online && view.ios && !view.iosDismissed && !view.standalone && !view.installed && !canInstall;
-  const showUpdate = allowed && view.online && (view.waiting || view.activating || view.reloadReady || view.updateError);
-  // Footer survives SPA navigation; reset confirmations on route/connection changes.
-  useEffect(() => { setConfirmation(''); setInstallNote(''); }, [pathname, view.online]);
-  // Async activation must stop if the user enters a sensitive route during
-  // the version handshake. Subscribe to rendered pathname without globals.
-  const [guard] = useState(() => ({ generation: 0 }));
-  useEffect(() => {
-    guard.generation++;
-    return () => { guard.generation++; };
-  }, [guard, pathname]);
+  useEffect(() => { setInstallNote(''); }, [pathname, view.online]);
 
   async function requestInstall() {
     if (!canInstall || !connected() || !installPrompt) return;
@@ -220,8 +242,12 @@ export function PwaControls() {
     } catch { setInstallNote('Install wasn’t available this time. Try your browser’s install menu.'); }
   }
 
-  if (!allowed || (!canInstall && !showIOS && !showUpdate && !installNote)) return null;
-  return <div className="basecamp-pwa-controls" role="region" aria-label="C Basecamp app">
+  return <>
+    <span className="visually-hidden" aria-live="polite">
+      {view.versionUpdateAvailable && isVersionPromptSafe(location) ? 'A new C Basecamp version is ready.' : ''}
+    </span>
+    <GlobalVersionPrompt view={view} location={location} />
+    {allowed && (canInstall || showIOS || installNote) && <div className="basecamp-pwa-controls" role="region" aria-label="C Basecamp app">
     {canInstall && <button type="button" className="basecamp-pwa-button basecamp-pwa-button--install" onClick={() => { void requestInstall(); }}>
       <svg viewBox="0 0 16 16" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
         <path fill="currentColor" d="M2 1h12v2H2zm0 2h2v10H2zm10 0h2v10h-2zM2 13h12v2H2zM7 4h2v4h2v2H9v1H7v-1H5V8h2z" />
@@ -234,28 +260,6 @@ export function PwaControls() {
         <p>In Safari, tap <b>Share</b> → <b>Add to Home Screen</b>, then <b>Add</b>. If offered, leave <b>Open as Web App</b> on.</p></div>
       <button type="button" className="basecamp-pwa-button" onClick={dismissIOS}>Dismiss install tip</button>
     </section>}
-    {showUpdate && <section className="basecamp-pwa-note" aria-label="App update">
-      <div><strong>{view.reloadReady ? 'Reload to use the latest C Basecamp' : 'A C Basecamp update is available'}</strong>
-        {view.updateError && <p role="alert">{view.updateError}</p>}
-        {view.activating && <p role="status">Activating the update… This page will stay open.</p>}
-        {view.reloadReady && <p>Save or send any drafts before reloading. Other open tabs won’t reload.</p>}
-        {!view.activating && !view.reloadReady && <p>Activate now, then reload when you’re ready. Activation won’t reload any tab.</p>}
-        {confirmation === 'reload' && <p>Reloading discards unsaved input in this tab.</p>}
-      </div>
-      <div className="basecamp-pwa-actions">
-        {!view.reloadReady && view.waiting && <button type="button" className="basecamp-pwa-button" disabled={view.activating} onClick={() => {
-          const generation = guard.generation;
-          void activateUpdate(() => allowed && generation === guard.generation);
-        }}>{view.activating ? 'Activating…' : 'Activate update'}</button>}
-        {view.reloadReady && confirmation !== 'reload' && <button type="button" className="basecamp-pwa-button"
-          onClick={() => setConfirmation('reload')}>Reload to update</button>}
-        {view.reloadReady && confirmation === 'reload' && <>
-          <button type="button" className="basecamp-pwa-button" onClick={() => {
-            if (allowed && connected()) window.location.reload();
-          }}>Reload now</button>
-          <button type="button" className="basecamp-pwa-button" onClick={() => setConfirmation('')}>Keep this tab open</button>
-        </>}
-      </div>
-    </section>}
-  </div>;
+    </div>}
+  </>;
 }

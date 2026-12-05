@@ -53,7 +53,9 @@ function subscribeToRefresh(run) {
 // The signed-in caller is keyed by Auth UID. This never reads while logged out
 // or during a hidden-tab interval, and has at most one count request in flight.
 export function useUnreadNotificationCount() {
-  const [count, setCount] = useState(0);
+  // Null means no successful snapshot yet. The icon renders it like zero,
+  // but must not animate on the first loading of existing unread items.
+  const [count, setCount] = useState(null);
   useEffect(() => {
     let mounted = true;
     let active = false;
@@ -71,7 +73,8 @@ export function useUnreadNotificationCount() {
         if (queued) { queued = false; void load(); }
       }
     }
-    void load();
+    // Let StrictMode's setup/cleanup replay settle before the first private read.
+    queueMicrotask(() => { void load(); });
     const unsubscribe = subscribeToRefresh(load);
     return () => { mounted = false; unsubscribe(); };
   }, []);
@@ -96,37 +99,53 @@ function destination(row) {
   return row.conversationId ? '/messages?chat=' + encodeURIComponent(row.conversationId) : '/messages';
 }
 
-function NotificationEntry({ row, locked, onOpen, onMarkRead, onRespond }) {
+const compactLabels = Object.freeze({
+  follow_request: 'Follow request',
+  follow_accepted: 'Follow accepted',
+  new_follower: 'New follower',
+  new_message: 'New message',
+});
+
+function NotificationEntry({ row, locked, compact, onOpen, onMarkRead, onRespond }) {
   const actor = formatUsername(row.username);
   return <li className="notice-inbox__entry" data-unread={!row.read ? '' : undefined}>
-    <div className="notice-inbox__identity">
-      <CommunityIdentity profile={row} compact link />
-      <div className="notice-inbox__meta">
-        {!row.read && <span className="notice-inbox__unread">Unread</span>}
-        {when(row.createdAt)}
+    {compact ? (
+      <div className="notice-inbox__preview">
+        <p className="notice-inbox__preview-event">{compactLabels[row.kind]}{!row.read && <span className="notice-inbox__sr-only">, unread</span>}</p>
+        <p className="notice-inbox__preview-actor" dir="auto">{actor}</p>
       </div>
-    </div>
-    <p className="notice-inbox__description"><strong>{actor}</strong> {labels[row.kind]}</p>
+    ) : (
+      <>
+        <div className="notice-inbox__identity">
+          <CommunityIdentity profile={row} compact link />
+          <div className="notice-inbox__meta">
+            {!row.read && <span className="notice-inbox__unread">Unread</span>}
+            {when(row.createdAt)}
+          </div>
+        </div>
+        <p className="notice-inbox__description"><strong>{actor}</strong> {labels[row.kind]}</p>
+      </>
+    )}
     <div className="notice-inbox__actions">
       {row.kind === 'follow_request' && <>
         <button type="button" className="notice-inbox__button notice-inbox__button--primary" disabled={locked}
-          aria-label={`Accept follow request from ${actor}`} onClick={() => onRespond(row, true)}>Accept</button>
+          aria-label={`Accept follow request from ${actor}`} onClick={(event) => onRespond(row, true, event.currentTarget)}>Accept</button>
         <button type="button" className="notice-inbox__button" disabled={locked}
-          aria-label={`Reject follow request from ${actor}`} onClick={() => onRespond(row, false)}>Reject</button>
+          aria-label={`Reject follow request from ${actor}`} onClick={(event) => onRespond(row, false, event.currentTarget)}>Reject</button>
       </>}
       <Link className="notice-inbox__link" to={destination(row)} onClick={onOpen}
         aria-label={(row.kind === 'new_message' ? 'Open conversation with ' : 'View profile of ') + actor}>
-        {row.kind === 'new_message' ? 'Open chat' : 'View profile'}
+        {row.kind === 'new_message' ? (compact ? 'Open' : 'Open chat') : (compact ? 'Profile' : 'View profile')}
       </Link>
-      {row.kind === 'new_message' && <Link className="notice-inbox__link" to={profilePath(row.username)} onClick={onOpen}
+      {!compact && row.kind === 'new_message' && <Link className="notice-inbox__link" to={profilePath(row.username)} onClick={onOpen}
         aria-label={'View profile of ' + actor}>View profile</Link>}
-      {!row.read && <button type="button" className="notice-inbox__button" disabled={locked}
+      {!compact && !row.read && <button type="button" className="notice-inbox__button" disabled={locked}
         aria-label={`Mark notification from ${actor} as read`} onClick={() => onMarkRead(row)}>Mark read</button>}
     </div>
   </li>;
 }
 
-function NoticeRows({ compact, unreadOnly }) {
+function NoticeRows({ compact, unreadOnly, onNavigate }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -139,6 +158,13 @@ function NoticeRows({ compact, unreadOnly }) {
   const cursor = useRef(null);
   const paged = useRef(false);
   const paging = useRef(false);
+  const statusRef = useRef(null);
+  const focusAfterResponse = useRef(false);
+  useEffect(() => {
+    if (!compact || !status || !focusAfterResponse.current) return;
+    focusAfterResponse.current = false;
+    if (document.activeElement === document.body) statusRef.current?.focus({ preventScroll: true });
+  }, [compact, status, rows]);
 
   const load = useCallback(async ({ append = false, manual = false } = {}) => {
     if (lock.current || paging.current || (loading.current && (!manual || append))) return;
@@ -195,8 +221,9 @@ function NoticeRows({ compact, unreadOnly }) {
     };
   }, [load]);
 
-  async function mutate(action, row, accept) {
+  async function mutate(action, row, accept, control) {
     if (lock.current || paging.current) return;
+    if (action === 'respond') focusAfterResponse.current = control === document.activeElement;
     lock.current = action;
     setBusy(action);
     setError('');
@@ -237,25 +264,28 @@ function NoticeRows({ compact, unreadOnly }) {
   }
 
   return <>
-    <div className="notice-inbox__tools">
+    {!compact && <div className="notice-inbox__tools">
       <button type="button" className="notice-inbox__button" onClick={() => { void load({ manual: true }); }}
         disabled={Boolean(busy)}>Refresh</button>
       <button type="button" className="notice-inbox__button" onClick={() => { void mutate('all'); }}
         disabled={Boolean(busy) || rows === null}>Mark all as read</button>
-    </div>
-    <p className="notice-inbox__status" role="status">{status}</p>
+    </div>}
+    <p className="notice-inbox__status" role="status" ref={statusRef} tabIndex={compact ? -1 : undefined}>{status}</p>
     {error && <p className="notice-inbox__error" role="alert">{error}</p>}
+    {compact && error && <button type="button" className="notice-inbox__button notice-inbox__retry"
+      disabled={Boolean(busy)} onClick={() => { void load({ manual: true }); }}>Retry</button>}
     {rows === null && !error && <p className="notice-inbox__help" role="status">Loading notifications…</p>}
     {rows?.length === 0 && <p className="notice-inbox__help">{unreadOnly ? 'No unread notifications.' : 'No notifications yet.'}</p>}
     {!!rows?.length && <ul className="notice-inbox__list" aria-label={unreadOnly ? 'Unread notifications' : 'Notifications'}>
-      {rows.map((row) => <NotificationEntry key={row.id} row={row} locked={Boolean(busy)}
+      {rows.map((row) => <NotificationEntry key={row.id} row={row} locked={Boolean(busy)} compact={compact}
         onOpen={(event) => {
-          if (!row.read && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-            void mutate('read', row);
+          if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
+            if (!row.read) void mutate('read', row);
+            onNavigate?.();
           }
         }}
         onMarkRead={() => { void mutate('read', row); }}
-        onRespond={(entry, accept) => { void mutate('respond', entry, accept); }} />)}
+        onRespond={(entry, accept, control) => { void mutate('respond', entry, accept, control); }} />)}
     </ul>}
     {more && <button type="button" className="notice-inbox__button notice-inbox__more"
       disabled={Boolean(busy)} onClick={() => { void load({ append: true }); }}>
@@ -264,13 +294,13 @@ function NoticeRows({ compact, unreadOnly }) {
   </>;
 }
 
-export function NotificationInbox({ compact = false }) {
+export function NotificationInbox({ compact = false, onNavigate }) {
   const [unreadOnly, setUnreadOnly] = useState(false);
   return <div className={`notice-inbox${compact ? ' notice-inbox--compact' : ''}`}>
     {!compact && <div className="notice-inbox__filters" role="group" aria-label="Filter notifications">
       <button type="button" className="notice-inbox__button" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>All</button>
       <button type="button" className="notice-inbox__button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread</button>
     </div>}
-    <NoticeRows key={String(unreadOnly)} compact={compact} unreadOnly={unreadOnly} />
+    <NoticeRows key={String(unreadOnly)} compact={compact} unreadOnly={unreadOnly} onNavigate={onNavigate} />
   </div>;
 }

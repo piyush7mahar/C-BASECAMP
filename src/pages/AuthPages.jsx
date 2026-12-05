@@ -6,6 +6,7 @@ import { EMAIL_RESEND_COOLDOWN_MS } from '../auth/emailPolicy.js';
 import ProfileAvatar from '../components/ProfileAvatar.jsx';
 import { PublicUsername } from '../components/CommunityIdentity.jsx';
 import { useMyUsername } from '../utils/community.js';
+import { UsernameSettings, AccountDangerZone } from '../components/AccountManagement.jsx';
 import ProfileRoleBadge from '../components/ProfileRoleBadge.jsx';
 import { PixelLoader, ProfileMonal, ProfileSaveButton, ProfileFeedback, useProfileMotionPaused } from '../components/ProfileMotion.jsx';
 import { AVATAR_COLORS, DEFAULT_AVATAR_COLOR, avatarName, editableProfileChanges, isAvatarColor, profileEmail, profileName, sameEmail } from '../auth/profileState.js';
@@ -535,7 +536,8 @@ function providerLabel(provider) {
 function ProfileView({ auth }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { username } = useMyUsername();
+  const identity = useMyUsername();
+  const { username } = identity;
   const editFromMenu = new URLSearchParams(location.search).get('edit') === '1';
   const { user, profile, profileStatus, profileError, refreshProfile, saveProfile, requestEmailChange, signOut } = auth;
   const [draft, setDraft] = useState(null);
@@ -671,6 +673,7 @@ function ProfileView({ auth }) {
       <div className="profile-editor" data-profile-motion-paused={pauseMotion ? '' : undefined}>
         <ProfileMonal />
         {draft ? (
+          <>
           <form className="auth-form profile-edit-form" onSubmit={onSave} noValidate aria-label="Edit profile">
             <h2 ref={editHeading} tabIndex={-1}>Edit profile</h2>
             <div className="profile-avatar-preview">
@@ -704,6 +707,8 @@ function ProfileView({ auth }) {
                 disabled={!!busy} onClick={() => { setFeedback(null); exitEditor(); }}>Cancel</button>
             </div>
           </form>
+          {profile?.role === 'learner' && <UsernameSettings identity={identity} uid={user.id} disabled={!!busy} />}
+          </>
         ) : (
           <>
             <div className="auth-profile-head">
@@ -741,6 +746,7 @@ function ProfileView({ auth }) {
           <Notice>Email confirmation pending. Check your inboxes; your current email remains active.</Notice>}
         <ProfileFeedback feedback={pendingStillCurrent ? feedback : null} />
       </div>
+      {!draft && profileStatus === 'ready' && profile?.role === 'learner' && <AccountDangerZone auth={auth} disabled={!!busy} />}
       <div className="auth-account-footer">
         <button type="button" className="auth-button auth-button--secondary auth-button--compact" onClick={onSignOut} disabled={!!busy}>
           {busy === 'logout' ? 'Logging out…' : 'Log out'}
@@ -760,5 +766,11 @@ export function ProtectedAccount({ children }) {
 }
 
 export function AccountPage() {
+  const location = useLocation();
+  if (location.state?.accountDeleted === true) {
+    return <Panel title="Account deleted" bottom={<BackHome />}>
+      <Notice kind="success">Your C Basecamp account was deleted. Public lessons are still available.</Notice>
+    </Panel>;
+  }
   return <ProtectedAccount />;
 }

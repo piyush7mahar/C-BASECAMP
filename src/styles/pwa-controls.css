@@ -97,3 +97,53 @@ html[data-basecamp-standalone] .valley-content-page .adventure-page-pause {
     --search-filter-rest: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Body portal keeps this notice separate from Footer and Header layout. */
+.basecamp-version-prompt {
+  margin: 0;
+  position: fixed;
+  z-index: 92;
+  left: calc(.7rem + env(safe-area-inset-left, 0px));
+  bottom: calc(.7rem + env(safe-area-inset-bottom, 0px));
+  inline-size: min(24rem, calc(100% - 1.65rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-block-size: calc(100vh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .7rem;
+  border: 2px solid #bba4df;
+  border-radius: 0;
+  background: #171629;
+  color: #f2e9ff;
+  box-shadow: 4px 4px #090714, inset 0 0 0 1px #473760;
+  font: 1rem/1.4 var(--font-sans, sans-serif);
+}
+.basecamp-version-prompt h2 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  font: 750 .9rem/1.3 var(--font-mono, monospace);
+  text-transform: uppercase;
+}
+.basecamp-version-prompt h2 svg { flex: none; color: #d6b9ff; }
+.basecamp-version-prompt p { margin: .45rem 0; }
+.basecamp-version-prompt p[role='alert'] { color: #ffd2e0; }
+.basecamp-version-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.basecamp-version-actions button {
+  min-block-size: 44px;
+  border: 2px solid #bba4df;
+  padding: .4rem .65rem;
+  border-radius: 0;
+  background: #36274e;
+  color: #f2e9ff;
+  box-shadow: 2px 2px #090714;
+  cursor: pointer;
+  font: 750 .82rem/1.25 var(--font-mono, monospace);
+  text-transform: uppercase;
+}
+.basecamp-version-actions button:hover:not(:disabled) { color: #fff; background: #4a356a; }
+.basecamp-version-actions button:focus-visible { outline: 2px solid #ffe29a; outline-offset: 2px; }
+.basecamp-version-actions button:active:not(:disabled) { box-shadow: 1px 1px #090714; transform: translate(1px, 1px); }
+.basecamp-version-actions button:disabled { opacity: .68; cursor: default; }

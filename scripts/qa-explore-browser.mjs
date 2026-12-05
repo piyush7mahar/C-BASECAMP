@@ -196,37 +196,159 @@ try {
   });
 
   await section('search', async (page) => {
-    await visit(page, '/search');
-    await expect(page.getByRole('heading', { name: /browse all topics/i })).toBeVisible();
-    await expect(resultCards(page)).toHaveCount(index.length);
-    await expect(resultCards(page).first()).toHaveAttribute('href', /\/[^ ]+/);
-    await searchInput(page).fill('pointer');
-    await searchInput(page).press('Enter');
-    const results = search.search('pointer', { limit: 50 }).results;
-    await expect(resultCards(page)).toHaveCount(results.length);
-
+    const input = searchInput(page);
+    const cards = resultCards(page);
     const typeGroup = filterGroup(page, 0);
     const catGroup = filterGroup(page, 1);
-    await typeGroup.getByRole('button', { name: /^concept$/i }).click();
-    await expect(resultCards(page)).toHaveCount(results.filter(({ type }) => type === 'concept').length);
-    await catGroup.getByRole('button', { name: /^pointers$/i }).click();
-    await expect(resultCards(page)).toHaveCount(results.filter(({ category, type }) => category === 'Pointers' && type === 'concept').length);
-    const missingType = ['keyword', 'function', 'operator', 'header', 'lesson', 'example', 'program', 'error', 'data-structure', 'algorithm']
-      .find((type) => !results.some((item) => item.type === type && item.category === 'Pointers'));
-    assert(missingType, 'Need at least one negative combined-filter fixture');
-    await typeGroup.getByRole('button', { name: new RegExp(`^${missingType}$`, 'i') }).click();
-    await expect(resultCards(page)).toHaveCount(0);
-    await page.getByRole('button', { name: /clear filters/i }).click();
-    await expect(resultCards(page)).toHaveCount(results.length);
-    await catGroup.getByRole('button', { name: /^pointers$/i }).click();
-    await expect(resultCards(page)).toHaveCount(results.filter(({ category }) => category === 'Pointers').length);
+    const levelGroup = filterGroup(page, 2);
+    const chip = (group, name) => group.getByRole('button', { name, exact: true });
+    const main = page.getByRole('main');
+    const activeUrl = async (path) => expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(path);
+    const submit = async (query) => { await input.fill(query); await input.press('Enter'); };
+    const verifyCategory = async (name, type = '', difficulty = '') => {
+      const entry = catalog.find((cat) => cat.name === name);
+      assert(entry, name);
+      const expected = entry.topics.filter((item) => (!type || item.type === type)
+        && (!difficulty || item.difficulty === difficulty));
+      await expect(chip(catGroup, name)).toHaveAttribute('aria-pressed', 'true');
+      await expect(main.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+      await expect(input).toHaveValue('');
+      await expect(cards).toHaveCount(expected.length);
+      const hrefs = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')).sort());
+      assert.deepEqual(hrefs, expected.map((item) => item.route || `/topic/${item.id}`).sort());
+    };
 
-    const impossible = '##invalid_squashzzq_777==';
-    assert.equal(search.search(impossible).results.length, 0, 'The no-match query no longer guarantees zero');
-    await searchInput(page).fill(impossible);
-    await searchInput(page).press('Enter');
-    await expect(page.locator('.no-results')).toBeVisible();
-    await expect(resultCards(page)).toHaveCount(0);
+    await visit(page, '/');
+    await submit('  else  ');
+    await activeUrl('/search?q=else');
+    await expect(input).toHaveValue('else');
+    const originalHistory = await page.evaluate(() => history.length);
+    await submit('else');
+    assert.equal(await page.evaluate(() => history.length), originalHistory, 'Repeated submit added history');
+    await brand(page).click();
+    await activeUrl('/');
+    await expect(input).toHaveValue('');
+    await page.goBack();
+    await expect(input).toHaveValue('else');
+
+    await submit('malloc');
+    await expect(cards.first()).toBeVisible();
+    await cards.first().click();
+    await expect(pageTopic(page)).toBeVisible();
+    await expect(input).toHaveValue('');
+    await page.goBack();
+    await expect(input).toHaveValue('malloc');
+    await submit('Pointers');
+    await expect(cards.first()).toBeVisible();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Reference' }).click();
+    await activeUrl('/explore');
+    await expect(input).toHaveValue('');
+
+    await submit('Fundamentals');
+    await expect(cards.filter({ has: page.locator('.result-category', { hasText: /^Fundamentals$/ }) })).toHaveCount(5);
+    await chip(catGroup, 'Control Flow').click();
+    await activeUrl('/search?category=Control%20Flow');
+    await verifyCategory('Control Flow');
+    await page.goBack();
+    await expect(input).toHaveValue('Fundamentals');
+    await page.goForward();
+    await verifyCategory('Control Flow');
+    await chip(catGroup, 'All').click();
+    await activeUrl('/search');
+    await expect(main.getByRole('heading', { name: 'Browse all topics', level: 1 })).toBeVisible();
+    await expect(cards).toHaveCount(index.length);
+    for (const name of ['Fundamentals', 'Control Flow', 'Arrays', 'Pointers', 'Functions', 'File Handling',
+      'Recursion', 'Standard Library', 'Algorithms', 'Errors']) {
+      await chip(catGroup, name).click();
+      await activeUrl(getCategoryUrl(name));
+      await verifyCategory(name);
+    }
+    await chip(catGroup, 'Pointers').click();
+    await chip(typeGroup, 'Concept').click();
+    await activeUrl('/search?category=Pointers&type=concept');
+    await verifyCategory('Pointers', 'concept');
+    await chip(levelGroup, 'advanced').click();
+    await activeUrl('/search?category=Pointers&type=concept&difficulty=advanced');
+    await verifyCategory('Pointers', 'concept', 'advanced');
+    await expect(chip(levelGroup, 'advanced')).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await verifyCategory('Pointers', 'concept', 'advanced');
+    await page.goBack();
+    await verifyCategory('Pointers', 'concept');
+    await page.goForward();
+    await verifyCategory('Pointers', 'concept', 'advanced');
+    await chip(typeGroup, 'All').click();
+    await verifyCategory('Pointers', '', 'advanced');
+    await main.getByRole('button', { name: 'Clear filters', exact: true }).click();
+    await activeUrl('/search?category=Pointers');
+    await verifyCategory('Pointers');
+
+    await visit(page, '/search?category=Fundamentals&type=algorithm');
+    await expect(main.locator('.category-total')).toHaveText('5 topics');
+    await expect(main.getByRole('group', { name: 'Active filters' }).getByRole('status')).toHaveText('0 matching topics');
+    await expect(main.locator('.filter-empty')).toBeVisible();
+    const clearType = main.getByRole('button', { name: 'Clear type filter' });
+    await expect(clearType).toContainText('Type: Algorithm');
+    await clearType.click();
+    await activeUrl('/search?category=Fundamentals');
+    await verifyCategory('Fundamentals');
+    await expect(main.getByRole('group', { name: 'Active filters' })).toHaveCount(0);
+    await chip(typeGroup, 'Lesson').click();
+    await verifyCategory('Fundamentals', 'lesson');
+    await chip(levelGroup, 'beginner').click();
+    await chip(typeGroup, 'All').click();
+    await activeUrl('/search?category=Fundamentals&difficulty=beginner');
+    await chip(typeGroup, 'Algorithm').click();
+    await chip(levelGroup, 'All').click();
+    await activeUrl('/search?category=Fundamentals&type=algorithm');
+    await chip(catGroup, 'Control Flow').click();
+    await activeUrl('/search?category=Control%20Flow');
+    await verifyCategory('Control Flow');
+    await chip(typeGroup, 'Keyword').click();
+    await verifyCategory('Control Flow', 'keyword');
+    await submit('malloc');
+    await activeUrl('/search?q=malloc');
+
+    await visit(page, '/search?q=malloc&type=function&difficulty=intermediate');
+    await expect(chip(typeGroup, 'Function')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(levelGroup, 'intermediate')).toHaveAttribute('aria-pressed', 'true');
+    const refined = search.search('malloc', { limit: index.length, typeFilter: 'function', difficultyFilter: 'intermediate' }).results;
+    await expect(cards).toHaveCount(refined.length);
+    await main.getByRole('button', { name: 'Clear filters', exact: true }).click();
+    await activeUrl('/search?q=malloc');
+    await expect(input).toHaveValue('malloc');
+    await main.getByRole('link', { name: 'Clear search', exact: true }).click();
+    await activeUrl('/search');
+    await expect(input).toHaveValue('');
+
+    await visit(page, '/search?category=file-handling');
+    await verifyCategory('File Handling');
+    await visit(page, '/search?category=Pointers&type=operator');
+    await expect(main.getByText('No results match these filters.')).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    await visit(page, '/search?category=not-a-category');
+    await expect(main.getByRole('heading', { name: 'Category not found' })).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    await submit('##invalid_squashzzq_777==');
+    await expect(main.locator('.no-results')).toBeVisible();
+    await expect(cards).toHaveCount(0);
+
+    await visit(page, '/search');
+    for (const value of ['keyword', 'function', 'operator', 'header', 'lesson', 'concept', 'example', 'program',
+      'error', 'data-structure', 'algorithm', 'question', 'comparison', 'practice', 'project', 'glossary']) {
+      const name = value.charAt(0).toUpperCase() + value.slice(1);
+      await chip(typeGroup, name).click();
+      await activeUrl(`/search?type=${value}`);
+      await expect(chip(typeGroup, name)).toHaveAttribute('aria-pressed', 'true');
+      const matches = index.filter((item) => item.type === value);
+      await expect(cards).toHaveCount(matches.length);
+      await expect(main.locator('.category-total')).toHaveText(`${index.length} topics`);
+      await expect(main.getByRole('group', { name: 'Active filters' }).getByRole('status'))
+        .toHaveText(`${matches.length} matching ${matches.length === 1 ? 'topic' : 'topics'}`);
+    }
+    await chip(typeGroup, 'All').click();
+    await activeUrl('/search');
+    await expect(cards).toHaveCount(index.length);
   });
 
   await section('explore', async (page) => {
@@ -399,6 +521,34 @@ try {
       await input.press('Escape');
       await expect(searchPanel(page)).toBeHidden();
       await expect(page.locator('.lesson-body .code-block').first()).toBeVisible();
+    }, { viewport: { width, height: width < 768 ? 820 : 900 } });
+  }
+
+  for (const width of [320, 360, 375, 390, 412, 430, 480, 600, 768, 820, 1024, 1366, 1440, 1920]) {
+    await section(`search-state-${width}`, async (page) => {
+      await visit(page, '/search?q=Fundamentals');
+      const catGroup = filterGroup(page, 1);
+      const pointerChip = catGroup.getByRole('button', { name: 'Pointers', exact: true });
+      await pointerChip.focus();
+      await expect(pointerChip).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(pointerChip).toHaveAttribute('aria-pressed', 'true');
+      await expect(resultCards(page)).toHaveCount(catalog.find(({ name }) => name === 'Pointers').topics.length);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+      const rects = await page.locator('.filter-btn, .result-card').evaluateAll((items) =>
+        items.map((item) => ({ left: item.getBoundingClientRect().left, right: item.getBoundingClientRect().right })));
+      assert(rects.every(({ left, right }) => left >= -1 && right <= width + 1), 'Clipped filter or result');
+      await expect(page.getByRole('combobox')).toHaveValue('');
+      await visit(page, '/search?category=Fundamentals&type=algorithm&difficulty=advanced');
+      await expect(page.locator('.category-total')).toHaveText('5 topics');
+      const activeFilters = page.getByRole('group', { name: 'Active filters' });
+      await expect(activeFilters.getByRole('status')).toHaveText('0 matching topics');
+      await expect(activeFilters.getByRole('button', { name: 'Clear filters', exact: true })).toBeVisible();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+      if (width <= 900) {
+        await expect(page.locator('.site-header')).toHaveCSS('backdrop-filter', 'none');
+        await expect(page.locator('.basecamp-skip')).toHaveCSS('clip-path', 'inset(50%)');
+      }
     }, { viewport: { width, height: width < 768 ? 820 : 900 } });
   }
 

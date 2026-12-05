@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getTypoSuggestion } from '../utils/search';
+import { readHeaderQuery, searchRoute } from '../utils/searchRoute.js';
 import SearchHighlight from './SearchHighlight';
 import CreatorSignature from './CreatorSignature';
 import HeaderAuth from './HeaderAuth';
+import { useAuth } from '../auth/AuthProvider.jsx';
 import { SITE_NAME, SITE_TAGLINE } from '../brand';
 import '../styles/search-polish.css';
 import '../styles/header-layout.css';
@@ -31,7 +33,7 @@ const QUICK_PATHS = [
   ['Common errors', '/search?category=Errors'],
 ];
 
-const queryRoute = (query) => query ? `/search?q=${encodeURIComponent(query)}` : '/search';
+const queryRoute = (query) => searchRoute({ query });
 const optionId = (key) => `${OPTION_LIST_ID}-${key}`;
 const titleCase = (type) => type.replace(/(^|[- ])([a-z])/g, (_, prefix, initial) => (prefix ? ' ' : '') + initial.toUpperCase());
 const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
@@ -50,7 +52,10 @@ function optionLinks(data, group) {
 }
 
 export default function Header({ searchEngine }) {
-  const [query, setQuery] = useState('');
+  const { user, profile } = useAuth();
+  const isOwner = Boolean(user && profile?.role === 'owner');
+  const location = useLocation();
+  const [query, setQuery] = useState(() => readHeaderQuery(location));
   const [isOpen, setIsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeKey, setActiveKey] = useState(null);
@@ -64,7 +69,6 @@ export default function Header({ searchEngine }) {
   const menuButtonRef = useRef(null);
   const searchRef = useRef(null);
   const inputRef = useRef(null);
-  const location = useLocation();
   const navigate = useNavigate();
 
   const trimmedQuery = query.trim();
@@ -203,12 +207,10 @@ export default function Header({ searchEngine }) {
     };
   }, [close, show]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     close();
     setMenuOpen(false);
-    if (location.pathname === '/search') {
-      setQuery(new URLSearchParams(location.search).get('q') || '');
-    }
+    setQuery(readHeaderQuery(location));
   }, [location, close]);
 
   useEffect(() => {
@@ -276,7 +278,13 @@ export default function Header({ searchEngine }) {
     rememberTerm(trimmedQuery);
     dismissTouchKeyboard();
     close();
-    navigate(queryRoute(trimmedQuery));
+    const target = queryRoute(trimmedQuery);
+    // An equivalent text-only search should not add another history entry.
+    if (location.pathname + location.search + location.hash === target) {
+      setQuery(trimmedQuery);
+    } else {
+      navigate(target);
+    }
   };
 
   const handleLogo = (e) => {
@@ -293,7 +301,8 @@ export default function Header({ searchEngine }) {
   const currentPhrase = reduceMotion ? ANIM_PHRASES[0] : ANIM_PHRASES[animIndex];
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className="site-header" ref={headerRef} data-authenticated={user ? '' : undefined}
+      data-authenticated-owner={isOwner ? '' : undefined}>
       <div className="header-container">
         <Link to="/" className="logo basecamp-logo" aria-label={SITE_NAME + ' home'} onClick={handleLogo}>
           <span className="basecamp-logo__name">{SITE_NAME}</span>
@@ -389,8 +398,8 @@ export default function Header({ searchEngine }) {
           </div>
           <HeaderAuth />
         </div>
+        <CreatorSignature />
       </div>
-      <CreatorSignature />
     </header>
   );
 }
